@@ -112,3 +112,7 @@ button:active{transform:translateY(1px)}
   .floor-head h3 em{display:block;font-size:13px}.map-help{margin-top:14px}.map-help>svg{width:21px;height:21px}.plan-room-picker{grid-template-columns:1fr 1fr}.plan-room-picker button{font-size:13px;padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* Keep section links clear of the sticky header and use the event area as a single, focused column. */
+#home,#event,#floors,#feedback{scroll-margin-top:102px}
+@media(min-width:1024px){.event-layout{display:block;max-width:620px}}

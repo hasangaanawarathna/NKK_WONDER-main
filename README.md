@@ -1,6 +1,6 @@
 # NKK Wonder Hotel Guest Guide
 
-React, TypeScript, and Vite website containing the supplied hotel branding, Student Event timetable, interactive floor guide, anonymous online visitor count, and public guest feedback.
+React, TypeScript, and Vite website containing the supplied hotel branding, Student Event information, interactive floor guide, anonymous online visitor count, and public guest feedback.
 
 ## Production hosting
 

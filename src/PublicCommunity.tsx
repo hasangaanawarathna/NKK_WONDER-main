@@ -153,8 +153,8 @@ export default function PublicCommunity() {
         </div>
 
         {!supabaseConfigured ? <div className="setup-card" role="status">
-          <b>コメント機能は現在ご利用いただけません。 / Guest comments require setup.</b>
-          <p>SupabaseのURLと公開anon key、および既存のデータベースマイグレーションを設定してください。<small>Configure the Supabase URL, public anon key, and the existing database migration. No comments are simulated or stored locally.</small></p>
+          <b>コメント機能は現在ご利用いただけません。 / Guest comments are unavailable right now.</b>
+          <p>ご不明な点やお困りのことがありましたら、フロントまでお尋ねください。<small>Please contact reception if you need help or have a question.</small></p>
         </div> : <>
           <div className="online-count" aria-live="polite"><Users size={20} aria-hidden="true"/><strong>{online ?? '—'}</strong><span>人が現在閲覧中です / visitors online now</span></div>
           <form className="feedback-form" onSubmit={submit} noValidate>
