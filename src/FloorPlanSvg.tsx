@@ -76,7 +76,7 @@ export default function FloorPlanSvg({ floor }: { floor: Floor }) {
 
   return <div className="architectural-plan">
     <div className="plan-toolbar" role="group" aria-label="Map zoom controls"><span><b>{floor}F</b> · {plan.summary}</span><div className="plan-zoom-controls"><button type="button" onClick={() => setSafeZoom(zoom - .25)} disabled={zoom <= 1} aria-label="Zoom out">−</button><button type="button" className="plan-zoom-reset" onClick={reset} aria-label={`Reset map zoom. Current zoom ${Math.round(zoom * 100)} percent`}>{Math.round(zoom * 100)}%</button><button type="button" onClick={() => setSafeZoom(zoom + .25)} disabled={zoom >= 2.5} aria-label="Zoom in">+</button></div></div>
-    <div className={`plan-viewport${zoom > 1 ? ' is-zoomed' : ''}`} ref={viewportRef} tabIndex={0} role="region" aria-label={`${floor} floor plan. Scroll or swipe to pan after zooming.`}>
+    <div className={`plan-viewport${zoom > 1 ? ' is-zoomed' : ''}`} ref={viewportRef} tabIndex={0} role="region" aria-label={`${floor} floor plan. Use the zoom controls to enlarge the plan; vertical swipes continue page scrolling.`}>
       <svg className="svg-floor-plan" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby={`${rawId}-title ${rawId}-description`} style={{ width: `${zoom * 100}%`, minWidth: '100%' }}>
         <title id={`${rawId}-title`}>{floor}F {plan.title} / {plan.en}</title><desc id={`${rawId}-description`}>{plan.accessibleDescription}</desc>
         <path className="plan-building-fill" d={plan.outline}/>
