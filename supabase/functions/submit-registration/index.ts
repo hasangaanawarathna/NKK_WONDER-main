@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json; charset=utf-8',
 }
-const allergyKeys = new Set(['none', 'peanuts', 'milk', 'eggs', 'fish'])
+const allergyKeys = new Set(['none', 'peanuts', 'eggs', 'fish'])
 const statuses = new Set(['attending', 'not_attending'])
 const languages = new Set(['ja', 'en'])
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i

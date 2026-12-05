@@ -1,7 +1,7 @@
 import { hotelConfig } from '../config'
 import type { Language } from '../i18n'
 
-export const allergyKeys = ['none', 'peanuts', 'milk', 'eggs', 'fish'] as const
+export const allergyKeys = ['none', 'peanuts', 'eggs', 'fish'] as const
 export type AllergyKey = (typeof allergyKeys)[number]
 export type AttendanceStatus = 'attending' | 'not_attending'
 

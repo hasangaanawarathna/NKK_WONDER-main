@@ -8,7 +8,7 @@ const input = (overrides: Partial<RegistrationInput> = {}): RegistrationInput =>
 describe('allergy selection', () => {
   it('keeps no-known-allergies mutually exclusive', () => {
     expect(toggleAllergy(['peanuts'], 'none')).toEqual(['none'])
-    expect(toggleAllergy(['none'], 'milk')).toEqual(['milk'])
+    expect(toggleAllergy(['none'], 'eggs')).toEqual(['eggs'])
   })
 })
 
