@@ -1,11 +1,10 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { CheckCircle2, Copy, Download, Home, LoaderCircle, MapPin, Navigation, Printer, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Copy, Download, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import { allergyKeys, isGuestCode, normaliseForSubmission, toggleAllergy, validateRegistration, type AllergyKey, type AttendanceStatus } from './lib/registration'
-import { hotelConfig } from './config'
 import type { Language, Translation } from './i18n'
 
-type Props = { language: Language; t: Translation; onNavigate: (id: string) => void }
+type Props = { language: Language; t: Translation }
 type FormState = { guestName: string; attendanceStatus: AttendanceStatus | ''; foodAllergies: AllergyKey[]; otherAllergies: string; comments: string; submissionToken: string }
 type Confirmation = { guestName: string; attendanceStatus: AttendanceStatus; guestCode: string }
 const freshState = (): FormState => ({ guestName: '', attendanceStatus: '', foodAllergies: [], otherAllergies: '', comments: '', submissionToken: crypto.randomUUID() })
@@ -54,7 +53,7 @@ async function downloadConfirmationCard(confirmation: Confirmation, t: Translati
   link.click()
 }
 
-export default function GuestRegistration({ language, t, onNavigate }: Props) {
+export default function GuestRegistration({ language, t }: Props) {
   const [form, setForm] = useState<FormState>(freshState)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -87,13 +86,7 @@ export default function GuestRegistration({ language, t, onNavigate }: Props) {
     const attending = confirmation.attendanceStatus === 'attending'
     const confirm = t.confirmation
     const copyGuestId = async () => { await copyText(confirmation.guestCode); setCopied(true); window.setTimeout(() => setCopied(false), 1800) }
-    const printCard = () => {
-      document.body.classList.add('printing-confirmation')
-      window.addEventListener('afterprint', () => document.body.classList.remove('printing-confirmation'), { once: true })
-      window.print()
-    }
-    const locationUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(hotelConfig.venue.verifiedAddress || hotelConfig.venue.mapQuery)
-    return <section className="rsvp-section" id="rsvp"><div className="content-width"><article className={'confirmation-card ' + (attending ? 'is-attending' : 'is-not-attending')} role="status"><header><img src={import.meta.env.BASE_URL + 'assets/nkk-sakura-fuji-emblem.png'} alt="NKK Wonder Hotel" /><div><span>NKK WONDER HOTEL</span><h2>{confirm.success}</h2></div><CheckCircle2 aria-hidden="true" /></header><p className="confirmation-thanks">{confirm.thanks}</p><p className="confirmation-status">{attending ? confirm.attending : confirm.notAttending}</p><dl><div><dt>{confirm.guestId}</dt><dd className="guest-code">{confirmation.guestCode}</dd></div><div><dt>{t.rsvp.name}</dt><dd>{confirmation.guestName}</dd></div><div><dt>{t.event.date}</dt><dd>{confirm.eventDate}</dd></div><div><dt>{t.event.time}</dt><dd>{confirm.eventTime}</dd></div><div><dt>{t.event.venue}</dt><dd>{confirm.venue}</dd></div></dl><p className="confirmation-message">{attending ? confirm.attendingMessage : confirm.absentMessage}</p><div className="confirmation-actions"><button className="primary-button" onClick={() => void copyGuestId()}><Copy />{copied ? confirm.copiedGuestId : confirm.copyGuestId}</button><button className="secondary-button" onClick={() => void downloadConfirmationCard(confirmation, confirm)}><Download />{confirm.download}</button><button className="secondary-button" onClick={printCard}><Printer />{confirm.print}</button><a className="secondary-button" href={locationUrl} target="_blank" rel="noreferrer"><MapPin />{confirm.openLocation}</a><button className="secondary-button" onClick={() => onNavigate('rooms')}><Navigation />{confirm.findRoom}</button><button className="secondary-button" onClick={() => onNavigate('home')}><Home />{confirm.returnHome}</button></div></article></div></section>
+    return <section className="rsvp-section" id="rsvp"><div className="content-width"><article className={'confirmation-card ' + (attending ? 'is-attending' : 'is-not-attending')} role="status"><header><img src={import.meta.env.BASE_URL + 'assets/nkk-sakura-fuji-emblem.png'} alt="NKK Wonder Hotel" /><div><span>NKK WONDER HOTEL</span><h2>{confirm.success}</h2></div><CheckCircle2 aria-hidden="true" /></header><p className="confirmation-thanks">{confirm.thanks}</p><p className="confirmation-status">{attending ? confirm.attending : confirm.notAttending}</p><dl><div><dt>{confirm.guestId}</dt><dd className="guest-code">{confirmation.guestCode}</dd></div><div><dt>{t.rsvp.name}</dt><dd>{confirmation.guestName}</dd></div><div><dt>{t.event.date}</dt><dd>{confirm.eventDate}</dd></div><div><dt>{t.event.time}</dt><dd>{confirm.eventTime}</dd></div><div><dt>{t.event.venue}</dt><dd>{confirm.venue}</dd></div></dl><p className="confirmation-message">{attending ? confirm.attendingMessage : confirm.absentMessage}</p><div className="confirmation-actions"><button className="primary-button" onClick={() => void copyGuestId()}><Copy />{copied ? confirm.copiedGuestId : confirm.copyGuestId}</button><button className="secondary-button" onClick={() => void downloadConfirmationCard(confirmation, confirm)}><Download />{confirm.download}</button></div></article></div></section>
   }
 
   return <section className="rsvp-section" id="rsvp" aria-labelledby="rsvp-title"><div className="content-width narrow-content"><div className="section-heading"><span className="eyebrow">{t.rsvp.label}</span><h2 id="rsvp-title">{t.rsvp.title}</h2><p>{t.rsvp.intro}</p></div>{!supabaseConfigured && <p className="form-message error" role="alert">{t.rsvp.unavailable}</p>}
