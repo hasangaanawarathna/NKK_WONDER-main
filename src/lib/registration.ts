@@ -6,6 +6,7 @@ export type AllergyKey = (typeof allergyKeys)[number]
 export type AttendanceStatus = 'attending' | 'not_attending'
 
 export type RegistrationInput = { guestName: string; attendanceStatus: AttendanceStatus | ''; foodAllergies: AllergyKey[]; otherAllergies?: string; comments: string; language: Language; submissionToken: string }
+export const isGuestCode = (value: unknown): value is string => typeof value === 'string' && /^NKK-2027-\d{4,}$/.test(value)
 
 export function cleanText(value: string) { return value.trim().replace(/\s{2,}/g, ' ') }
 

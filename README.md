@@ -32,12 +32,14 @@ Never place the service-role key, the administrator email mapping, or an adminis
 
 ## Supabase setup
 
-1. Apply migrations in supabase/migrations in filename order. Run both:
+1. Apply migrations in supabase/migrations in filename order:
 
    - 202612050001_private_guest_registrations.sql
    - 202612050002_admin_dashboard_workflow.sql
+   - 202612050003_grant_edge_function_registration_access.sql
+   - 202612050004_guest_codes_and_registration_statistics.sql
 
-   The second migration is non-destructive: it only adds private review metadata and a server-only administrator-login rate-limit table.
+   The fourth migration is non-destructive. It backfills permanent `NKK-2027-####` Guest IDs, adds a uniqueness constraint and immutable-code trigger, exposes only a count-only public RPC, and creates administrator-only aggregate statistics. It does not grant anonymous `SELECT` access to private RSVP records.
 
 2. Set server-only Edge Function secrets and deploy the functions:
 
@@ -48,7 +50,7 @@ supabase functions deploy submit-registration --no-verify-jwt
 supabase functions deploy admin-login --no-verify-jwt
 ~~~
 
-   submit-registration validates private RSVP input, limits attempts using a hashed network/browser key, and supports idempotent retries. admin-login maps only the username admin to ADMIN_LOGIN_EMAIL on the server, rate limits attempts, and returns a regular Supabase user session. The browser never receives the email mapping or password.
+   submit-registration validates private RSVP input, limits attempts using a hashed network/browser key, and supports idempotent retries. It returns the database-generated Guest ID for a newly saved RSVP or a same-token retry. admin-login maps only the username admin to ADMIN_LOGIN_EMAIL on the server, rate limits attempts, and returns a regular Supabase user session. The browser never receives the email mapping or password.
 
 3. In Supabase Authentication, create the user whose email exactly matches ADMIN_LOGIN_EMAIL. Set a memorable password of at least 12 characters in Supabase Auth. Do not store that password in the project.
 

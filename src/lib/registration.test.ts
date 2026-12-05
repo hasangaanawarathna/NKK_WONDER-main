@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normaliseForSubmission, toggleAllergy, validateRegistration, type RegistrationInput } from './registration'
+import { isGuestCode, normaliseForSubmission, toggleAllergy, validateRegistration, type RegistrationInput } from './registration'
 
 const input = (overrides: Partial<RegistrationInput> = {}): RegistrationInput => ({
   guestName: 'Hana Yamada',
@@ -20,6 +20,12 @@ describe('allergy selection', () => {
 })
 
 describe('RSVP validation and normalization', () => {
+  it('accepts only server-format Guest IDs for a confirmation card', () => {
+    expect(isGuestCode('NKK-2027-0001')).toBe(true)
+    expect(isGuestCode('NKK-2027-12')).toBe(false)
+    expect(isGuestCode('NKK-2026-0001')).toBe(false)
+  })
+
   it('requires an explicit attendance choice and allergy response when attending', () => {
     expect(validateRegistration(input({ attendanceStatus: '' }))).toBe('attendance')
     expect(validateRegistration(input({ foodAllergies: [] }))).toBe('allergies')

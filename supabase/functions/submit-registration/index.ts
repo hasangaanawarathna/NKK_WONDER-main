@@ -39,14 +39,24 @@ Deno.serve(async request => {
 
   const admin = createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } })
   // Idempotency allows a guest to retry a failed network response without creating a second RSVP.
-  const existing = await admin.from('guest_registrations').select('id').eq('submission_token', submissionToken).maybeSingle()
-  if (existing.data?.id) return reply(200, { id: existing.data.id, duplicate: true })
+  const existing = await admin.from('guest_registrations').select('id, guest_code').eq('submission_token', submissionToken).maybeSingle()
+  if (existing.data?.id && existing.data.guest_code) return reply(200, { id: existing.data.id, guest_code: existing.data.guest_code, duplicate: true })
 
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const fingerprint = await hash(`${ip}|${request.headers.get('user-agent') || 'unknown'}`)
   const rate = await admin.rpc('consume_registration_rate_limit', { p_identifier: fingerprint })
   if (rate.error || rate.data !== true) return reply(429, { error: 'Please wait before trying again.' })
-  const inserted = await admin.from('guest_registrations').insert({ guest_name: guestName, attendance_status: attendanceStatus, food_allergies: attendanceStatus === 'attending' ? foodAllergies : [], other_allergies: attendanceStatus === 'attending' && foodAllergies.includes('other') ? otherAllergies : null, comments: comments || null, language, submission_token: submissionToken }).select('id').single()
-  if (inserted.error) return reply(500, { error: 'Could not save registration.' })
-  return reply(201, { id: inserted.data.id })
+  // Guest ID assignment and same-token idempotency run inside one database
+  // transaction. The browser never generates or looks up Guest IDs itself.
+  const inserted = await admin.rpc('create_guest_registration', {
+    p_guest_name: guestName,
+    p_attendance_status: attendanceStatus,
+    p_food_allergies: attendanceStatus === 'attending' ? foodAllergies : [],
+    p_other_allergies: attendanceStatus === 'attending' && foodAllergies.includes('other') ? otherAllergies : null,
+    p_comments: comments || null,
+    p_language: language,
+    p_submission_token: submissionToken,
+  }).single()
+  if (inserted.error || !inserted.data?.id || !inserted.data?.guest_code) return reply(500, { error: 'Could not save registration.' })
+  return reply(inserted.data.duplicate ? 200 : 201, { id: inserted.data.id, guest_code: inserted.data.guest_code, duplicate: inserted.data.duplicate === true })
 })
