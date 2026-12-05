@@ -194,6 +194,12 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
   const ratio = counts.total ? Math.round(counts.attending / counts.total * 100) : 0
   const setSection = (section: View) => { setView(section); setPage(0); setDrawerOpen(false) }
   useEffect(() => setPage(0), [query, attendance, allergyOnly, commentsOnly, unreadOnly, sort, view])
+  useEffect(() => {
+    if (!drawerOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [drawerOpen])
   const navItems: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'overview', label: t.admin.overview, icon: LayoutDashboard }, { id: 'registrations', label: t.admin.registrations, icon: ClipboardList },
     { id: 'allergies', label: t.admin.allergyManagement, icon: Soup }, { id: 'comments', label: t.admin.comments, icon: MessageSquareText },
@@ -205,6 +211,7 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
 
   return <main className="admin-app">
     <aside className={drawerOpen ? 'admin-sidebar is-open' : 'admin-sidebar'}>
+      <button className="admin-sidebar-close" type="button" aria-label={t.admin.close} onClick={() => setDrawerOpen(false)}><X /></button>
       <a className="admin-brand" href="/" onClick={event => { event.preventDefault(); void leaveAdmin() }}><img src={import.meta.env.BASE_URL + 'assets/nkk-sakura-fuji-emblem.png'} alt="" /><span>NKK <small>WONDER HOTEL</small></span></a>
       <nav>{navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={view === item.id ? 'active' : ''} onClick={() => setSection(item.id)}><Icon />{item.label}</button> })}</nav>
       <button className="sidebar-logout" onClick={() => void signOut()}><LogOut />{t.admin.logout}</button>

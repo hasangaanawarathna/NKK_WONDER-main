@@ -202,16 +202,16 @@ body{background:var(--ivory);padding-bottom:0}button,a,input,textarea,select{fon
 @media print{body.printing-confirmation .site-header,body.printing-confirmation .bottom-nav,body.printing-confirmation .site-footer,body.printing-confirmation main>section:not(.rsvp-section){display:none!important}body.printing-confirmation .rsvp-section{display:block!important;padding:0!important;background:#fff!important}body.printing-confirmation .confirmation-card{max-width:none;border:0;box-shadow:none}body.printing-confirmation .confirmation-actions{display:none!important}}
 .admin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.guest-code-admin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;color:#815d2a!important;font-weight:800!important}.registration-card footer button:not(.danger){display:inline-flex;align-items:center;gap:3px}.registration-card footer button svg{width:13px}.guest-code-detail{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;border:1px solid #ead8bf;border-radius:8px;background:#fff8eb;color:#705426;font-size:11px}.guest-code-detail span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800}.guest-code-detail button{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:0;border-radius:6px;background:#fff;color:var(--japan-green);padding:6px;font-size:10px;font-weight:800}.guest-code-detail svg{width:13px}@media(max-width:1050px){.admin-metrics{grid-template-columns:repeat(2,1fr)}}
 
-/* Mobile containment pass: this intentionally follows legacy styling so one
-   consistent responsive contract wins at every narrow viewport. */
+/* Mobile layout contract. Keep containment separate from layout: the previous
+   auto-fit/minmax(0, 1fr) rule made every available grid track eligible for a
+   zero width, which compressed desktop columns instead of reflowing them. */
 html,body,#root{max-width:100%}
 img{max-width:100%;height:auto}
 .app-shell,main,section,.content-width,.welcome-grid,.event-grid,.qr-layout,.location-grid,.floor-tabs,.room-grid,.community-grid,.registration-form,.confirmation-card,.selected-floor,.architectural-plan,.admin-main,.admin-page,.admin-login-card,.dashboard-grid,.registration-cards,.comments-board,.allergy-table{min-width:0}
 .content-width{max-width:calc(100% - 32px)}
-.event-grid,.welcome-grid,.qr-layout,.location-grid,.floor-tabs,.room-grid,.community-grid,.dashboard-grid,.registration-cards,.comments-board,.allergy-table{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .event-card>div,.countdown-card>div,.location-card,.registration-card header>div,.comment-admin-card header>div{min-width:0}
-.event-card b,.venue-ja,.venue-address,.registration-card dd,.comment-admin-card p,.allergy-table article>p{overflow-wrap:anywhere;word-break:normal}
-.welcome-section h1,.section-heading h2,.location-card h2{overflow-wrap:anywhere;text-wrap:balance}
+.event-card b,.venue-ja,.venue-address,.registration-card dd,.comment-admin-card p,.allergy-table article>p{overflow-wrap:normal;word-break:normal}
+.welcome-section h1,.section-heading h2,.location-card h2{overflow-wrap:normal;word-break:normal;text-wrap:balance}
 .bottom-nav{box-sizing:border-box}
 
 @media(max-width:800px){
@@ -238,3 +238,28 @@ img{max-width:100%;height:auto}
 @media(max-width:360px){
   .content-width{width:calc(100% - 24px)}.brand strong{font-size:12px}.brand-mark{width:36px;height:36px;flex-basis:36px}.language-switch button{min-width:28px;padding-inline:4px;font-size:9px}.header-admin-link{flex-basis:36px;width:36px}.menu-button{flex-basis:40px;width:40px}.countdown-card{padding:14px}.countdown-card b{font-size:19px}.button-grid{grid-template-columns:1fr}.floor-tabs b{font-size:18px}.floor-tabs button{padding-inline:2px}.plan-zoom-controls .plan-fullscreen{padding-inline:3px!important}
 }
+
+/* Deliberate phone reflow: only genuinely compact controls retain columns. */
+.admin-sidebar-close{display:none;place-items:center;position:absolute;right:10px;top:10px;width:42px;height:42px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:transparent;color:#fff}
+@media(max-width:767px){
+  .welcome-grid,.event-grid,.qr-layout,.location-grid,
+  .dashboard-grid,.registration-cards,.comments-board,.allergy-table,.report-cards{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .welcome-grid{justify-items:stretch;gap:20px}
+  .hero-emblem{order:-1;justify-self:center;width:clamp(110px,40vw,160px)}
+  .hero-emblem span{bottom:14px;font-size:8px}
+  .welcome-section h1{max-width:100%;font-size:clamp(30px,9vw,36px)}
+  .welcome-section p{max-width:100%}
+  .event-card{align-items:center;width:100%}
+  .event-card b,.event-card span,.location-card h2,.venue-ja,.venue-address{overflow-wrap:normal;word-break:normal;hyphens:manual}
+  .countdown-card{flex-direction:column;align-items:stretch}.countdown-card>div{width:100%}
+  .qr-layout{max-width:100%}.qr-layout>.section-heading,.qr-card{width:100%}.qr-card{justify-self:stretch}
+  .button-grid .secondary-button{overflow-wrap:normal;word-break:normal}
+  .location-grid{justify-items:stretch}.location-logo{order:-1;justify-self:center;width:clamp(110px,40vw,160px)!important}.compact-location .location-actions{max-width:none}
+  .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-card{width:100%;min-width:0}.chart-key{flex-wrap:wrap;gap:9px 14px}
+  .activity-list button{min-width:0;grid-template-columns:minmax(0,1fr) auto}.activity-list small{min-width:0;overflow-wrap:normal;word-break:normal}.activity-list em{grid-column:1}
+  .admin-filters{align-items:stretch}.admin-filters .search-field{flex:1 0 100%}.admin-filters select,.admin-filters button{flex:1 1 140px}
+  .admin-sidebar{overflow-y:auto;overscroll-behavior:contain}.admin-sidebar-close{display:grid}
+}
+@media(max-width:359px){.button-grid{grid-template-columns:1fr}}
