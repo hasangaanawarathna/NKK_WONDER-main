@@ -71,7 +71,7 @@ insert into public.event_admins (user_id)
 select id from auth.users where email = 'administrator@example.com';
 ~~~
 
-5. In Supabase Authentication → Sessions, configure the maximum session lifetime (Time-box user sessions) to 12 hours when the project's plan exposes that control. Keep Single session per user disabled so organizers can use separate devices. If the setting is unavailable, the 12-hour duration is not enforced; Supabase's normal persistent sessions and token refresh remain enabled.
+5. Supabase Authentication → Sessions uses the accepted Free Plan settings: Single session per user is off, Time-box user sessions and Inactivity timeout are both Never, and access tokens expire after 3600 seconds. The application uses normal persistent sessions and token refresh; do not add a custom 12-hour session limit or require a plan upgrade.
 
 6. Sign in at /admin with username admin and that Supabase Auth password. Existing valid sessions are restored on page refresh; the logout button ends the session on that device/browser only. The event_admins allow-list and Row Level Security enforce access to registrations, private comments, allergies, review state, and internal notes. Disable public administrator registration in Supabase Authentication.
 
