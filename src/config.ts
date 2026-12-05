@@ -27,11 +27,6 @@ export const hotelConfig = {
     maxNameLength: 100,
     maxCommentLength: 500,
   },
-  // Kept only for the retained legacy source file; public feedback is no longer rendered.
-  feedback: {
-    maxLength: 500,
-    cooldownSeconds: 30,
-  },
 } as const
 
 export const floorNumbers = [1, 2, 3, 4] as const

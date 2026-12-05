@@ -11,3 +11,6 @@ dist/
 
 # TypeScript incremental build metadata
 *.tsbuildinfo
+
+# Local, recoverable Git checkpoints
+*.bundle

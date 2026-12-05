@@ -6,10 +6,10 @@ Mobile-first React/Vite guest guide for the Hotel Management Course Graduation P
 
 - Japanese-first language switcher saved in localStorage, with English support.
 - Event information, a JST-safe countdown, and a calendar invitation for Monday, 15 February 2027 at 12:45 PM JST.
-- Scannable invitation QR code with PNG/SVG download, native sharing, LINE, WhatsApp, email, print, and full-screen modes.
-- Private RSVP form with attendance cards, touch-friendly allergy chips, Other allergy detail, idempotent submissions, and no public guest list.
-- Google Maps venue, station, and current-location direction links without invented coordinates or journey times.
-- Searchable interactive floor plans with deep links, room highlighting, zoom, fullscreen, touch panning, and floor QR links.
+- Scannable invitation QR code using the permanent production URL, with PNG/SVG download, native sharing, and copy-link actions.
+- Private RSVP form with an explicit attendance choice, three touch-friendly allergy cards, conditional Other-allergy detail, idempotent submissions, and no public guest list.
+- A compact Google Maps venue action using the confirmed school-building query, without invented route information or coordinates.
+- Interactive floor plans with floor tabs, room highlighting, zoom, fullscreen, touch panning, direct links, and an always-visible, enlargable source floor-plan image.
 - Premium administrator login at /admin, fixed username admin, server-side username-to-email mapping, Supabase authorization, review workflows, notifications, and responsive guest management.
 - Sanitized CSV and Excel-compatible XLS exports, a kitchen allergy report, and print styles.
 
@@ -72,7 +72,7 @@ select id from auth.users where email = 'administrator@example.com';
 
 ## Venue configuration
 
-src/config.ts intentionally uses a named Google Maps query for the venue, rather than inventing a street address, coordinates, or walking time. Confirm and set venue.verifiedAddress before distributing invitations. The supplied Shin-Matsudo station share link is retained.
+src/config.ts intentionally uses the confirmed school-building name for the Google Maps query, rather than inventing a street address, coordinates, or walking time. Update `venue.verifiedAddress` only when a verified address is available.
 
 ## Privacy and retention
 
