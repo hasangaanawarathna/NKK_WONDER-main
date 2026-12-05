@@ -4,7 +4,7 @@ import { supabase, supabaseConfigured } from './lib/supabase'
 import { translations, type Language } from './i18n'
 
 type ReviewStatus = 'new' | 'under_review' | 'completed'
-type View = 'overview' | 'registrations' | 'attending' | 'absent' | 'allergies' | 'comments'
+type View = 'overview' | 'registrations' | 'allergies' | 'comments'
 type Registration = {
   id: string; guest_code: string; guest_name: string; attendance_status: 'attending' | 'not_attending'; food_allergies: string[];
   other_allergies: string | null; comments: string | null; language: Language; created_at: string; updated_at: string;
@@ -173,7 +173,7 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
     && (!allergyOnly || hasAllergy(row)) && (!commentsOnly || Boolean(row.comments))
     && (!unreadOnly || (Boolean(row.comments) && !row.is_comment_read))
   ).sort((a, b) => sort === 'guest_name' ? a.guest_name.localeCompare(b.guest_name, language === 'ja' ? 'ja' : 'en') : b.created_at.localeCompare(a.created_at)), [rows, query, attendance, allergyOnly, commentsOnly, unreadOnly, sort, language])
-  const visibleRows = useMemo(() => view === 'attending' ? filtered.filter(row => row.attendance_status === 'attending') : view === 'absent' ? filtered.filter(row => row.attendance_status === 'not_attending') : view === 'allergies' ? filtered.filter(hasAllergy) : view === 'comments' ? filtered.filter(row => Boolean(row.comments)) : filtered, [filtered, view])
+  const visibleRows = useMemo(() => view === 'allergies' ? filtered.filter(hasAllergy) : view === 'comments' ? filtered.filter(row => Boolean(row.comments)) : filtered, [filtered, view])
   const currentRows = visibleRows.slice(page * pageSize, page * pageSize + pageSize)
   const localCounts = useMemo(() => ({ total: rows.length, attending: rows.filter(row => row.attendance_status === 'attending').length, absent: rows.filter(row => row.attendance_status === 'not_attending').length, allergies: rows.filter(hasAllergy).length, comments: rows.filter(row => row.comments).length, unread: rows.filter(row => row.comments && !row.is_comment_read).length }), [rows])
   const counts = useMemo(() => statistics ? { total: statistics.total_registered, attending: statistics.total_attending, absent: statistics.total_not_attending, allergies: statistics.guests_with_allergies, comments: statistics.guests_with_comments, unread: localCounts.unread } : localCounts, [statistics, localCounts])
@@ -192,7 +192,6 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
   useEffect(() => setPage(0), [query, attendance, allergyOnly, commentsOnly, unreadOnly, sort, view])
   const navItems: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'overview', label: t.admin.overview, icon: LayoutDashboard }, { id: 'registrations', label: t.admin.registrations, icon: ClipboardList },
-    { id: 'attending', label: t.admin.attendingGuests, icon: Users }, { id: 'absent', label: t.admin.notAttending, icon: Users },
     { id: 'allergies', label: t.admin.allergyManagement, icon: Soup }, { id: 'comments', label: t.admin.comments, icon: MessageSquareText },
   ]
 
@@ -219,7 +218,7 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
       </header>
       <div className="admin-page">
         {view === 'overview' && <Overview t={t.admin} counts={counts} activeTabs={activeTabs} ratio={ratio} allergyBreakdown={allergyBreakdown} latest={rows.slice(0, 5)} language={language} onSection={setSection} />}
-        {(['registrations', 'attending', 'absent'] as View[]).includes(view) && <RegistrationManager t={t.admin} language={language} loading={loading} rows={currentRows} total={visibleRows.length} page={page} onPage={setPage} query={query} setQuery={setQuery} attendance={attendance} setAttendance={setAttendance} allergyOnly={allergyOnly} setAllergyOnly={setAllergyOnly} commentsOnly={commentsOnly} setCommentsOnly={setCommentsOnly} sort={sort} setSort={setSort} onRefresh={() => { void loadRows(); void loadStatistics() }} onEdit={setEditing} onDelete={remove} onCsv={() => exportCsv(visibleRows)} onExcel={() => exportExcel(visibleRows)} />}
+        {view === 'registrations' && <RegistrationManager t={t.admin} language={language} loading={loading} rows={currentRows} total={visibleRows.length} page={page} onPage={setPage} query={query} setQuery={setQuery} attendance={attendance} setAttendance={setAttendance} allergyOnly={allergyOnly} setAllergyOnly={setAllergyOnly} commentsOnly={commentsOnly} setCommentsOnly={setCommentsOnly} sort={sort} setSort={setSort} onRefresh={() => { void loadRows(); void loadStatistics() }} onEdit={setEditing} onDelete={remove} onCsv={() => exportCsv(visibleRows)} onExcel={() => exportExcel(visibleRows)} />}
         {view === 'comments' && <CommentsManager t={t.admin} language={language} rows={currentRows} total={visibleRows.length} page={page} onPage={setPage} query={query} setQuery={setQuery} unreadOnly={unreadOnly} setUnreadOnly={setUnreadOnly} attendance={attendance} setAttendance={setAttendance} sort={sort} setSort={setSort} onUpdate={updateRow} onEdit={setEditing} onCsv={() => exportCsv(visibleRows)} />}
         {view === 'allergies' && <AllergyManager t={t.admin} language={language} rows={currentRows} total={visibleRows.length} page={page} onPage={setPage} allergyBreakdown={allergyBreakdown} onUpdate={updateRow} onCsv={() => exportCsv(visibleRows, true)} onExcel={() => exportExcel(visibleRows)} />}
       </div>
