@@ -5,5 +5,5 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 
 export const supabaseConfigured = Boolean(url && anonKey)
 export const supabase = supabaseConfigured
-  ? createClient(url!, anonKey!, { auth: { persistSession: false, autoRefreshToken: false } })
+  ? createClient(url!, anonKey!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null

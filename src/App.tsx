@@ -1,44 +1,79 @@
-import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { CalendarDays, LayoutGrid, MapPin, Menu, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { CalendarDays, Clock3, Home, MapPin, Menu, Navigation, Send, X } from 'lucide-react'
+import GuestRegistration from './GuestRegistration'
+import VisitorStatus from './VisitorStatus'
 import { hotelConfig } from './config'
-import FloorPlanSvg from './FloorPlanSvg'
-import { floorPlans as floors, type Floor } from './floorPlans'
-import PublicCommunity from './PublicCommunity'
+import { translations, type Language } from './i18n'
+import type { Floor } from './floorPlans'
 
-const asset=(name:string)=>`${import.meta.env.BASE_URL}assets/${name}`
+const AdminDashboard = lazy(() => import('./AdminDashboard'))
+const QrShare = lazy(() => import('./QrShare'))
+const RoomFinder = lazy(() => import('./RoomFinder'))
 
-function App(){
- const [floor,setFloor]=useState<Floor>(1); const [menu,setMenu]=useState(false); const selected=floors[floor]
- const floorNumbers:Floor[]=[1,2,3,4]
- const prefersReducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
- const scrollTo=(id:string)=>{document.getElementById(id)?.scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth'});setMenu(false)}
- const moveFloorFocus=(event:ReactKeyboardEvent<HTMLButtonElement>,index:number)=>{
-  let next=index
-  if(event.key==='ArrowRight'||event.key==='ArrowDown') next=(index+1)%floorNumbers.length
-  else if(event.key==='ArrowLeft'||event.key==='ArrowUp') next=(index-1+floorNumbers.length)%floorNumbers.length
-  else if(event.key==='Home') next=0
-  else if(event.key==='End') next=floorNumbers.length-1
-  else return
-  event.preventDefault()
-  const nextFloor=floorNumbers[next]
-  setFloor(nextFloor)
-  document.getElementById(`floor-tab-${nextFloor}`)?.focus()
- }
- useEffect(() => {
-  const closeMenu = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false) }
-  document.addEventListener('keydown', closeMenu)
-  return () => document.removeEventListener('keydown', closeMenu)
- }, [])
- return <div className="app-shell">
-  <a className="skip-link" href="#main-content">本文へ移動 / Skip to content</a>
-  <header className="site-header"><button className="brand" onClick={()=>scrollTo('home')} aria-label="NKKワンダーホテル ホーム"><span className="brand-mark"><img src={asset('nkk-sakura-fuji-emblem.png')} alt=""/></span><span><strong>NKK</strong><small>WONDER HOTEL</small></span></button><nav id="main-navigation" className={menu?'main-nav is-open':'main-nav'} aria-label="メインメニュー / Main menu"><button onClick={()=>scrollTo('event')}>イベント <small>Event</small></button><button onClick={()=>scrollTo('floors')}>校内案内 <small>Floor Guide</small></button><button onClick={()=>scrollTo('feedback')}>ご意見・ご感想 <small>Guest Comments</small></button></nav><button className="menu-button" onClick={()=>setMenu(!menu)} aria-label={menu?'メニューを閉じる / Close menu':'メニューを開く / Open menu'} aria-expanded={menu} aria-controls="main-navigation">{menu?<X/>:<Menu/>}</button></header>
-  <main id="main-content">
-   <section className="simple-hero" id="home"><div className="content-width hero-grid"><div><span className="eyebrow">ホテルご利用案内 · Hotel Guest Guide</span><h1>ようこそ<br/><em>NKKワンダーホテルへ</em><small>Welcome to NKK Wonder Hotel</small></h1><p>イベントのご案内と館内情報を、わかりやすくまとめてご案内します。<small>Find event information and the hotel floor guide in one simple place.</small></p><button className="primary-button" onClick={()=>scrollTo('event')}>イベント案内を見る <small>View event information</small></button></div><img src={asset('nkk-sakura-fuji-emblem.png')} alt="桜と富士山が描かれたNKKワンダーホテルのロゴ / NKK Wonder Hotel logo"/></div></section>
-   <section className="event-section content-width" id="event"><div className="section-heading"><span className="eyebrow">2027年2月15日（月） · Monday, 15 February 2027</span><h2>学生イベント <em>Student Event</em></h2><p>イベントについてのご案内です。<small>Information about the student event.</small></p></div><div className="event-layout"><div><div className="event-meta"><CalendarDays/><div><span>開催日 / Date</span><b>2027年2月15日（月） <small>Monday, 15 February 2027</small></b></div></div><div className="event-meta warning"><MapPin/><div><span>会場（階・部屋） / Floor & room</span><b>フロントにてご確認ください <small>Please confirm with reception</small></b></div></div><button className="text-button" onClick={()=>scrollTo('floors')}>館内案内を確認する <span>View the floor guide →</span></button></div></div></section>
-   <section className="floor-section" id="floors"><div className="content-width"><div className="section-heading"><span className="eyebrow">校内フロアマップ · School Floor Plan</span><h2>目的地を見つける <em>Find your room</em></h2><p>階を選び、写真に基づく建物形状・廊下・設備を目印にしてください。<small>Choose a floor, select a room to highlight it, and use the corridor and facilities as landmarks.</small></p></div><div className="floor-tabs" role="tablist" aria-label="階を選択 / Select a floor">{floorNumbers.map((number,index)=><button key={number} id={`floor-tab-${number}`} role="tab" tabIndex={floor===number?0:-1} aria-selected={floor===number} aria-controls="selected-floor-panel" className={floor===number?'selected':''} onClick={()=>setFloor(number)} onKeyDown={event=>moveFloorFocus(event,index)}><b>{number}F</b><span>{floors[number].title}<small>{floors[number].summary}</small></span></button>)}</div><div className="selected-floor" id="selected-floor-panel" role="tabpanel" aria-labelledby={`floor-tab-${floor}`} tabIndex={0}><div className="floor-head"><div><span className="eyebrow">表示中 · Now viewing</span><h3>{floor}F <em>{selected.title} / {selected.en}</em></h3></div><div className="floor-badge" aria-hidden="true"><LayoutGrid/><span>{floor}F</span></div></div><div className="map-help"><MapPin aria-hidden="true"/><p><b>部屋を選択すると、図面上の場所が強調表示されます。</b><small>Use the zoom controls to enlarge the plan. On a phone, swipe up or down anywhere on the map to continue scrolling the page.</small></p></div><FloorPlanSvg key={floor} floor={floor}/><details className="supplied-image floor-image"><summary>元の校内案内図を確認する <small>View the original floor plan</small></summary><img src={asset('floor-plan.jpeg')} alt="学校法人朝日学園の1階から4階までの校内案内図 / Asahi Gakuen school floor plan for floors 1 to 4"/></details></div></div></section>
-   <PublicCommunity/>
-  </main>
-  <footer className="site-footer"><div><b>NKKワンダーホテル</b><small>NKK WONDER HOTEL</small></div><div className="footer-contact">{hotelConfig.contact.phone?<a href={`tel:${hotelConfig.contact.phone}`}>{hotelConfig.contact.phone}</a>:<span>電話番号は準備中です / Phone coming soon</span>}{hotelConfig.contact.email?<a href={`mailto:${hotelConfig.contact.email}`}>{hotelConfig.contact.email}</a>:<span>メールアドレスは準備中です / Email coming soon</span>}</div><span>© 2027 NKK Wonder Hotel</span></footer>
- </div>
+const asset = (name: string) => `${import.meta.env.BASE_URL}assets/${name}`
+const destination = hotelConfig.venue.verifiedAddress || hotelConfig.venue.mapQuery
+
+function countdown(target: string) {
+  const remaining = new Date(target).getTime() - Date.now()
+  if (remaining <= 0) return null
+  const totalSeconds = Math.floor(remaining / 1000)
+  return { days: Math.floor(totalSeconds / 86_400), hours: Math.floor(totalSeconds % 86_400 / 3_600), minutes: Math.floor(totalSeconds % 3_600 / 60), seconds: totalSeconds % 60 }
 }
+
+function App() {
+  const [language, setLanguage] = useState<Language>(() => localStorage.getItem('nkk-language') === 'en' ? 'en' : 'ja')
+  const [menu, setMenu] = useState(false)
+  const [remaining, setRemaining] = useState(() => countdown(hotelConfig.event.startsAt))
+  const [initialFloor, setInitialFloor] = useState<Floor>(1)
+  const [initialRoom, setInitialRoom] = useState('')
+  const [activeSection, setActiveSection] = useState('home')
+  const t = translations[language]
+  const isAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin'
+  const mapLinks = useMemo(() => ({
+    venue: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination)}`,
+    station: `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(hotelConfig.venue.stationNameEn)}&destination=${encodeURIComponent(destination)}&travelmode=walking`,
+    current: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=walking`,
+  }), [])
+
+  useEffect(() => { localStorage.setItem('nkk-language', language); document.documentElement.lang = language }, [language])
+  useEffect(() => { const timer = window.setInterval(() => setRemaining(countdown(hotelConfig.event.startsAt)), 1_000); return () => window.clearInterval(timer) }, [])
+  const scrollTo = (id: string) => { document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); setMenu(false) }
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const floor = Number(params.get('floor'))
+    if ([1, 2, 3, 4].includes(floor)) setInitialFloor(floor as Floor)
+    setInitialRoom(params.get('room') ?? '')
+    const section = params.get('section')
+    if (section) window.setTimeout(() => scrollTo(section === 'floors' ? 'rooms' : section), 120)
+  }, [])
+  useEffect(() => {
+    const targets = ['home', 'rsvp', 'location', 'rooms'].map(id => document.getElementById(id)).filter((element): element is HTMLElement => Boolean(element))
+    const observer = new IntersectionObserver(entries => { const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (visible) setActiveSection(visible.target.id) }, { rootMargin: '-25% 0px -45% 0px', threshold: [0.1, 0.4, 0.7] })
+    targets.forEach(target => observer.observe(target))
+    return () => observer.disconnect()
+  }, [])
+  const addCalendar = () => {
+    const text = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NKK Wonder Hotel//Graduation Project//EN', 'BEGIN:VEVENT', 'UID:nkk-wonder-20270215@nkk-wonder.pages.dev', 'DTSTAMP:20260101T000000Z', 'DTSTART:20270215T034500Z', 'DTEND:20270215T060000Z', `SUMMARY:${hotelConfig.event.titleEn}`, `LOCATION:${hotelConfig.venue.nameJa}`, `URL:${hotelConfig.siteUrl}`, 'END:VEVENT', 'END:VCALENDAR', '',
+    ].join('\r\n')
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })); link.download = 'nkk-wonder-graduation-project.ics'; link.click(); URL.revokeObjectURL(link.href)
+  }
+  const copyAddress = async () => { const value = hotelConfig.venue.verifiedAddress || hotelConfig.venue.mapQuery; try { await navigator.clipboard.writeText(value) } catch { window.prompt('Copy venue', value) } }
+
+  if (isAdmin) return <Suspense fallback={<main className="app-loading">Loading secure dashboard…</main>}><AdminDashboard language={language} setLanguage={setLanguage} /></Suspense>
+  return <div className="app-shell">
+    <a className="skip-link" href="#main-content">本文へ / Skip to content</a>
+    <header className="site-header"><button className="brand" onClick={() => scrollTo('home')} aria-label="NKK Wonder Hotel home"><span className="brand-mark"><img src={asset('nkk-sakura-fuji-emblem.png')} alt="" /></span><span><strong>NKK</strong><small>WONDER HOTEL</small></span></button><nav id="main-navigation" className={menu ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation"><button className={activeSection === 'home' ? 'active' : ''} onClick={() => scrollTo('home')}>{t.nav.home}</button><button className={activeSection === 'rsvp' ? 'active' : ''} onClick={() => scrollTo('rsvp')}>{t.nav.rsvp}</button><button className={activeSection === 'location' ? 'active' : ''} onClick={() => scrollTo('location')}>{t.nav.location}</button><button className={activeSection === 'rooms' ? 'active' : ''} onClick={() => scrollTo('rooms')}>{t.nav.rooms}</button></nav><div className="header-actions"><div className="language-switch" aria-label="Language"><button onClick={() => setLanguage('ja')} className={language === 'ja' ? 'selected' : ''}>日本語</button><button onClick={() => setLanguage('en')} className={language === 'en' ? 'selected' : ''}>EN</button></div><button className="menu-button" onClick={() => setMenu(!menu)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="main-navigation">{menu ? <X /> : <Menu />}</button></div></header>
+    <main id="main-content"><section className="welcome-section" id="home"><div className="content-width welcome-grid"><div><span className="eyebrow">{t.hero.eyebrow}</span><h1>{t.hero.welcome}<em>{t.hero.title}</em></h1><p>{t.hero.body}</p><div className="hero-buttons"><button className="primary-button" onClick={() => scrollTo('rsvp')}>{t.hero.register}</button><button className="ghost-button" onClick={() => scrollTo('location')}>{t.hero.directions}</button><button className="ghost-button" onClick={() => scrollTo('rooms')}>{t.hero.rooms}</button></div></div><div className="hero-emblem"><img src={asset('nkk-sakura-fuji-emblem.png')} alt="NKK Wonder Hotel logo" /><span>NKK WONDER HOTEL</span></div></div></section>
+      <section className="event-section" id="event" aria-labelledby="event-title"><div className="content-width"><div className="section-heading"><span className="eyebrow">{t.event.label}</span><h2 id="event-title">{language === 'ja' ? hotelConfig.event.titleJa : hotelConfig.event.titleEn}</h2></div><div className="event-grid"><article className="event-card"><CalendarDays aria-hidden="true" /><div><span>{t.event.date}</span><b>{language === 'ja' ? '2027年2月15日（月）' : 'Monday, 15 February 2027'}</b></div></article><article className="event-card"><Clock3 aria-hidden="true" /><div><span>{t.event.time}</span><b>12:45 PM <small>{t.event.jst}</small></b></div></article><article className="event-card"><MapPin aria-hidden="true" /><div><span>{t.event.venue}</span><b>{language === 'ja' ? hotelConfig.venue.nameJa : hotelConfig.venue.nameEn}</b></div></article></div><div className="countdown-card"><div><span>{remaining ? t.event.countdown : t.event.ended}</span>{remaining && <strong><b>{remaining.days}<small>d</small></b><b>{String(remaining.hours).padStart(2, '0')}<small>h</small></b><b>{String(remaining.minutes).padStart(2, '0')}<small>m</small></b><b>{String(remaining.seconds).padStart(2, '0')}<small>s</small></b></strong>}</div><button className="secondary-button" onClick={addCalendar}><CalendarDays aria-hidden="true" />{t.hero.calendar}</button></div></div></section>
+      <Suspense fallback={<div className="component-loading">Loading invitation tools…</div>}><QrShare language={language} t={t} /></Suspense>
+      <GuestRegistration language={language} t={t} onNavigate={scrollTo} />
+      <section className="location-section" id="location" aria-labelledby="location-title"><div className="content-width location-grid"><div className="location-card"><span className="eyebrow">{t.location.label}</span><h2 id="location-title">{hotelConfig.venue.nameEn}</h2><p className="venue-ja">{hotelConfig.venue.nameJa}</p><dl><div><dt>{t.location.station}</dt><dd>{language === 'ja' ? hotelConfig.venue.stationNameJa : hotelConfig.venue.stationNameEn}</dd></div><div><dt>Address</dt><dd>{hotelConfig.venue.verifiedAddress || t.location.addressPending}</dd></div></dl><div className="location-actions"><a className="primary-button" href={mapLinks.venue} target="_blank" rel="noreferrer"><MapPin aria-hidden="true" />{t.location.openMap}</a><a className="secondary-button" href={mapLinks.station} target="_blank" rel="noreferrer"><Navigation aria-hidden="true" />{t.location.fromStation}</a><a className="secondary-button" href={mapLinks.current} target="_blank" rel="noreferrer"><Navigation aria-hidden="true" />{t.location.fromCurrent}</a><button className="text-action" onClick={() => void copyAddress()}>{t.location.copyAddress}</button><a className="text-action" href={hotelConfig.venue.stationShareUrl} target="_blank" rel="noreferrer">{t.location.stationLink}</a></div><p className="location-notice">{t.location.locationNotice}</p></div><div className="location-logo"><img src={asset('nkk-logo.jpeg')} alt="NKK Wonder Hotel" /></div></div></section>
+      <Suspense fallback={<div className="component-loading">Loading floor guide…</div>}><RoomFinder language={language} t={t} initialFloor={initialFloor} initialRoom={initialRoom} /></Suspense>
+      <div className="content-width visitor-wrap"><VisitorStatus t={t} /></div>
+    </main><footer className="site-footer"><div><b>NKK WONDER HOTEL</b><small>{hotelConfig.event.titleEn}</small></div><a href="/admin">{t.nav.admin}</a><span>© 2027 NKK Wonder Hotel</span></footer>
+    <nav className="bottom-nav" aria-label="Mobile navigation"><button className={activeSection === 'home' ? 'active' : ''} onClick={() => scrollTo('home')}><Home />{t.nav.home}</button><button className={activeSection === 'rsvp' ? 'active' : ''} onClick={() => scrollTo('rsvp')}><Send />{t.nav.rsvp}</button><button className={activeSection === 'location' ? 'active' : ''} onClick={() => scrollTo('location')}><MapPin />{t.nav.location}</button><button className={activeSection === 'rooms' ? 'active' : ''} onClick={() => scrollTo('rooms')}><Navigation />{t.nav.rooms}</button></nav>
+  </div>
+}
+
 export default App
