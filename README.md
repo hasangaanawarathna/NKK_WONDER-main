@@ -76,7 +76,18 @@ src/config.ts intentionally uses the confirmed school-building name for the Goog
 
 ## Privacy and retention
 
-RSVP records include attendance, optional comments, and potentially sensitive allergy information. They are private by default. Establish a post-event retention date with the event organizer, then delete or anonymize data through the administrator workflow/database owner. Kitchen exports include only the information needed for catering and must be handled privately.
+RSVP records include attendance, optional comments, and potentially sensitive allergy information. They are private by default. Kitchen exports include only the information needed for catering and must be handled privately.
+
+Proposed process for organizer approval:
+
+1. Confirm a retention date before the event; a reasonable starting proposal is 30 days after the event, unless school policy requires a different period.
+2. Restrict exports to the named event organizers and delete locally downloaded kitchen or spreadsheet reports once their operational purpose has ended.
+3. After the approved retention date, have a database owner delete or anonymize RSVP records and rate-limit records according to the organizer's written decision. Do not reset the Guest ID sequence: identifiers must never be reused.
+4. Record the completion date and the person who performed the cleanup without retaining guest details in that record.
+
+## Recovery
+
+Before any privileged production change, run `supabase db push --remote=<project-ref> --dry-run` and keep the migration history intact. This repository also contains an ignored, verified pre-Part-01 Git bundle checkpoint named `.part01-pre-change.bundle`. To inspect it, run `git bundle verify .part01-pre-change.bundle`; to recover its history into a separate directory, use `git clone .part01-pre-change.bundle nkk-wonder-recovery`. The bundle is a source-code recovery point only: it does not contain production RSVP data, Supabase secrets, or Cloudflare settings.
 
 ## Cloudflare Pages deployment
 
@@ -96,8 +107,10 @@ public/_redirects supplies the SPA fallback, so /admin and QR deep links work af
 ## Verification
 
 ~~~bash
+npm ci
 npm test
 npm run build
+git diff --check
 ~~~
 
-The automated tests cover RSVP validation, mutually exclusive No Allergy behavior, and clearing allergies for non-attending guests. Supabase deployment, RLS behavior against a real project, administrator authentication, and Google Maps destination resolution require project credentials and were not run from this repository.
+The automated tests cover RSVP validation, mutually exclusive No Allergy behavior, and clearing allergies for non-attending guests. Production security and authentication verification must use read-only requests or organizer-approved test records; never place passwords, tokens, service-role keys, or test guest data in this repository.
