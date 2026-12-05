@@ -82,10 +82,17 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
     if (!error && data && typeof data[0]?.total_registered === 'number') setStatistics(data[0] as RegistrationStatistics)
   }
   useEffect(() => {
-    void checkAuthorisation()
-    if (!supabase) return
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => { void checkAuthorisation() })
-    return () => subscription.unsubscribe()
+    let mounted = true
+    const requireFreshLogin = async () => {
+      // Do not restore an earlier administrator session when /admin is opened.
+      // A password is required for every new administrator visit.
+      await supabase?.auth.signOut({ scope: 'local' })
+      if (mounted) { setAuthorised(false); setSessionReady(true) }
+    }
+    const clearLocalSessionOnExit = () => { void supabase?.auth.signOut({ scope: 'local' }) }
+    void requireFreshLogin()
+    window.addEventListener('pagehide', clearLocalSessionOnExit)
+    return () => { mounted = false; window.removeEventListener('pagehide', clearLocalSessionOnExit) }
   }, [])
   useEffect(() => { void loadRows(); void loadActiveTabs(); void loadStatistics() }, [authorised])
   useEffect(() => {
@@ -121,6 +128,10 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
   const signOut = async () => {
     await supabase?.auth.signOut()
     setAuthorised(false); setRows([]); setView('overview'); setSessionReady(true)
+  }
+  const leaveAdmin = async () => {
+    await signOut()
+    window.location.assign('/')
   }
   const updateRow = async (row: Registration, updates: Partial<Registration>) => {
     if (!supabase) return
@@ -192,7 +203,7 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
 
   return <main className="admin-app">
     <aside className={drawerOpen ? 'admin-sidebar is-open' : 'admin-sidebar'}>
-      <a className="admin-brand" href="/"><img src={import.meta.env.BASE_URL + 'assets/nkk-sakura-fuji-emblem.png'} alt="" /><span>NKK <small>WONDER HOTEL</small></span></a>
+      <a className="admin-brand" href="/" onClick={event => { event.preventDefault(); void leaveAdmin() }}><img src={import.meta.env.BASE_URL + 'assets/nkk-sakura-fuji-emblem.png'} alt="" /><span>NKK <small>WONDER HOTEL</small></span></a>
       <nav>{navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={view === item.id ? 'active' : ''} onClick={() => setSection(item.id)}><Icon />{item.label}</button> })}</nav>
       <button className="sidebar-logout" onClick={() => void signOut()}><LogOut />{t.admin.logout}</button>
     </aside>
