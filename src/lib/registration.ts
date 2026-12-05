@@ -3,7 +3,7 @@ import type { Language } from '../i18n'
 
 // The public RSVP keeps the quick choices deliberately small. Historical records
 // can still contain the broader legacy set stored in Supabase.
-export const allergyKeys = ['none', 'peanuts'] as const
+export const allergyKeys = ['none', 'peanuts', 'other'] as const
 export type AllergyKey = (typeof allergyKeys)[number]
 export type AttendanceStatus = 'attending' | 'not_attending'
 
@@ -22,14 +22,15 @@ export function validateRegistration(input: RegistrationInput): 'name' | 'attend
   if (!cleanText(input.guestName) || cleanText(input.guestName).length > hotelConfig.registration.maxNameLength) return 'name'
   if (!input.attendanceStatus) return 'attendance'
   const otherAllergies = cleanText(input.otherAllergies ?? '')
-  if (input.attendanceStatus === 'attending' && !input.foodAllergies.length && !otherAllergies) return 'allergies'
+  if (input.attendanceStatus === 'attending' && !input.foodAllergies.length) return 'allergies'
   if (input.attendanceStatus === 'attending' && (input.foodAllergies.includes('none') && (input.foodAllergies.length > 1 || otherAllergies))) return 'allergies'
-  if (otherAllergies.length > 500) return 'otherAllergies'
+  if (input.attendanceStatus === 'attending' && input.foodAllergies.includes('other') && (!otherAllergies || otherAllergies.length > 500)) return 'otherAllergies'
+  if (input.attendanceStatus === 'attending' && !input.foodAllergies.includes('other') && otherAllergies) return 'otherAllergies'
   if (cleanText(input.comments).length > hotelConfig.registration.maxCommentLength) return 'comments'
   return null
 }
 
 export function normaliseForSubmission(input: RegistrationInput) {
   const attending = input.attendanceStatus === 'attending'
-  return { guest_name: cleanText(input.guestName), attendance_status: input.attendanceStatus, food_allergies: attending ? input.foodAllergies : [], other_allergies: attending ? cleanText(input.otherAllergies ?? '') || null : null, comments: cleanText(input.comments) || null, language: input.language, submission_token: input.submissionToken }
+  return { guest_name: cleanText(input.guestName), attendance_status: input.attendanceStatus, food_allergies: attending ? input.foodAllergies : [], other_allergies: attending && input.foodAllergies.includes('other') ? cleanText(input.otherAllergies ?? '') || null : null, comments: cleanText(input.comments) || null, language: input.language, submission_token: input.submissionToken }
 }

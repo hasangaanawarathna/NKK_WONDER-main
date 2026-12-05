@@ -49,5 +49,17 @@ translations.en.rsvp.otherAllergies = 'Other food allergies or dietary requireme
 translations.en.rsvp.otherPlaceholder = 'Please specify if applicable.'
 translations.en.rooms.intro = 'Select your floor to view the floor plan.'
 translations.en.rooms.original = 'Original Floor Plan'
+translations.ja.rsvp.allergyRequired = '該当する食物アレルギーを選択してください。'
+translations.ja.rsvp.allergyRequiredError = '食物アレルギーを選択してください。'
+translations.ja.rsvp.otherAllergies = 'その他の食物アレルギーの詳細'
+translations.ja.rsvp.otherPlaceholder = '食物アレルギーの詳細をご記入ください。'
+translations.ja.rsvp.otherAllergyRequired = 'その他の食物アレルギーの詳細をご記入ください。'
+translations.ja.allergies.other = 'その他の食物アレルギー'
+translations.en.rsvp.allergyRequired = 'Please select any applicable food allergies.'
+translations.en.rsvp.allergyRequiredError = 'Please select a food allergy response.'
+translations.en.rsvp.otherAllergies = 'Other food allergy details'
+translations.en.rsvp.otherPlaceholder = 'Please specify the food allergy.'
+translations.en.rsvp.otherAllergyRequired = 'Please provide details of the other food allergy.'
+translations.en.allergies.other = 'Other food allergies'
 
 export type Translation = (typeof translations)[Language]

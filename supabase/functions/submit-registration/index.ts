@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json; charset=utf-8',
 }
-const allergyKeys = new Set(['none', 'peanuts'])
+const allergyKeys = new Set(['none', 'peanuts', 'other'])
 const statuses = new Set(['attending', 'not_attending'])
 const languages = new Set(['ja', 'en'])
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -35,7 +35,7 @@ Deno.serve(async request => {
   const language = clean(payload.language)
   const submissionToken = clean(payload.submission_token)
   if (!guestName || guestName.length > 100 || !statuses.has(attendanceStatus) || comments.length > 500 || otherAllergies.length > 500 || !languages.has(language) || !uuidPattern.test(submissionToken)) return reply(400, { error: 'Invalid registration.' })
-  if (foodAllergies.some(item => !allergyKeys.has(item)) || (attendanceStatus === 'not_attending' && (foodAllergies.length || otherAllergies)) || (attendanceStatus === 'attending' && (!foodAllergies.length && !otherAllergies || (foodAllergies.includes('none') && (foodAllergies.length > 1 || otherAllergies))))) return reply(400, { error: 'Invalid allergy response.' })
+  if (foodAllergies.some(item => !allergyKeys.has(item)) || (attendanceStatus === 'not_attending' && (foodAllergies.length || otherAllergies)) || (attendanceStatus === 'attending' && (!foodAllergies.length || (foodAllergies.includes('none') && (foodAllergies.length > 1 || otherAllergies)) || (foodAllergies.includes('other') && !otherAllergies) || (!foodAllergies.includes('other') && otherAllergies)))) return reply(400, { error: 'Invalid allergy response.' })
 
   const admin = createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } })
   // Idempotency allows a guest to retry a failed network response without creating a second RSVP.
@@ -52,7 +52,7 @@ Deno.serve(async request => {
     p_guest_name: guestName,
     p_attendance_status: attendanceStatus,
     p_food_allergies: attendanceStatus === 'attending' ? foodAllergies : [],
-    p_other_allergies: attendanceStatus === 'attending' ? otherAllergies || null : null,
+    p_other_allergies: attendanceStatus === 'attending' && foodAllergies.includes('other') ? otherAllergies : null,
     p_comments: comments || null,
     p_language: language,
     p_submission_token: submissionToken,

@@ -31,11 +31,13 @@ describe('RSVP validation and normalization', () => {
     expect(validateRegistration(input({ foodAllergies: [] }))).toBe('allergies')
   })
 
-  it('allows an unlisted allergy or dietary requirement without selecting a quick choice', () => {
-    expect(validateRegistration(input({ foodAllergies: [], otherAllergies: 'Sesame oil' }))).toBeNull()
+  it('allows peanuts and other food allergies to be selected together', () => {
+    expect(toggleAllergy(['peanuts'], 'other')).toEqual(['peanuts', 'other'])
+    expect(validateRegistration(input({ foodAllergies: ['peanuts', 'other'], otherAllergies: 'Sesame oil' }))).toBeNull()
   })
 
-  it('does not allow no-known-allergies alongside another requirement', () => {
+  it('requires details when Other is selected and keeps no-known-allergies exclusive', () => {
+    expect(validateRegistration(input({ foodAllergies: ['other'] }))).toBe('otherAllergies')
     expect(validateRegistration(input({ foodAllergies: ['none'], otherAllergies: 'Sesame oil' }))).toBe('allergies')
   })
 
