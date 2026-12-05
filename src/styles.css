@@ -143,6 +143,22 @@ body{background:var(--ivory);padding-bottom:0}button,a,input,textarea,select{fon
 .header-admin-link svg{width:15px}.header-admin-link:hover{background:#fff8e9;color:var(--japan-green)}
 .location-actions .secondary-button{justify-content:flex-start;text-decoration:none}
 
+/* Focused venue and food-allergy updates. */
+.registration-form textarea.compact-textarea{min-height:68px;line-height:1.5;resize:vertical}
+.compact-location{grid-template-columns:minmax(0,1fr) minmax(150px,220px);max-width:900px;margin-inline:auto;gap:clamp(24px,4vw,46px)}
+.compact-location .location-card{padding:clamp(21px,3vw,30px)}
+.venue-address{margin:0;padding-top:12px;border-top:1px solid var(--line);color:var(--navy);font-size:13px;font-weight:600}
+.compact-location .location-actions{max-width:330px;margin-top:17px}
+.compact-location .location-logo{width:min(100%,210px)}
+
+.original-floor-plan{max-width:960px;margin:26px auto 0;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+.original-floor-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.original-floor-plan-heading h3{margin:0;color:var(--navy);font-family:'Noto Serif JP',serif;font-size:clamp(20px,2.3vw,27px)}.original-floor-plan-heading>span{padding:5px 10px;border-radius:999px;background:#edf4ef;color:var(--emerald);font-size:12px;font-weight:800}
+.original-floor-plan-trigger{position:relative;display:block;width:100%;padding:0;overflow:hidden;border:1px solid #d6d1c7;border-radius:12px;background:#f8f6f0;cursor:zoom-in}.original-floor-plan-trigger:focus-visible{outline:3px solid var(--champagne);outline-offset:3px}
+.original-floor-plan-image{position:relative;line-height:0}.original-floor-plan-image img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}.original-floor-plan-marker{position:absolute;display:grid;place-items:center;border:3px solid var(--champagne);border-radius:7px;background:rgba(228,194,138,.12);box-shadow:0 0 0 999px rgba(14,32,50,.08);color:var(--navy);font-size:clamp(12px,2vw,18px);font-weight:800;line-height:1;text-shadow:0 1px 0 #fff;pointer-events:none}
+.original-floor-plan-enlarge{position:absolute;right:11px;bottom:11px;display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:7px;background:rgba(14,32,50,.84);color:#fff;font-size:11px;font-weight:700;line-height:1}.original-floor-plan-enlarge svg{width:15px;height:15px}
+.original-floor-plan-modal{position:fixed;z-index:120;inset:0;display:grid;place-items:center;padding:clamp(16px,4vw,42px);background:rgba(14,32,50,.96)}.original-floor-plan-modal-content{width:min(1180px,100%);max-height:100%;overflow:auto;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.35)}.original-floor-plan-modal-content .original-floor-plan-image{min-width:580px}.original-floor-plan-modal-content img{width:100%;height:auto;object-fit:contain}.original-floor-plan-close{position:fixed;z-index:1;right:14px;top:14px;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(14,32,50,.85);color:#fff}.original-floor-plan-close svg{width:22px;height:22px}
+@media(max-width:800px){.compact-location{grid-template-columns:1fr;max-width:570px}.compact-location .location-logo{width:min(48vw,190px)}.original-floor-plan{margin-top:18px;padding:16px}.original-floor-plan-modal{align-items:center;padding:16px 12px}.original-floor-plan-modal-content{max-height:calc(100vh - 32px);overflow:auto;-webkit-overflow-scrolling:touch}.original-floor-plan-modal-content .original-floor-plan-image{min-width:520px}}
+
 .admin-login-page{position:relative;display:grid;min-height:100vh;place-items:center;overflow:hidden;padding:28px;background:var(--ivory);color:var(--charcoal)}
 .admin-login-page:before,.admin-login-page:after{position:absolute;content:"";width:420px;height:420px;border:1px solid rgba(197,165,114,.32);border-radius:50%;pointer-events:none}
 .admin-login-page:before{top:-245px;right:-120px}.admin-login-page:after{bottom:-275px;left:-140px}

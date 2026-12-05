@@ -10,13 +10,10 @@ export const hotelConfig = {
   venue: {
     nameJa: '日本国際工科専門学校 8号館',
     nameEn: 'NKK Wonder Hotel',
-    // A named Google Maps search avoids inventing an address or coordinates. Replace
-    // this with the verified street address before publishing an event invitation.
-    mapQuery: '日本国際工科専門学校8号館',
-    verifiedAddress: '日本国際工科専門学校8号館',
-    stationNameJa: 'JR新松戸駅',
-    stationNameEn: 'JR Shin-Matsudo Station',
-    stationShareUrl: 'https://share.google/QAan3DvuvYcliyinh',
+    // This verified school-building name is used consistently for the public
+    // Google Maps action. No unverified route or station information is shown.
+    mapQuery: '日本国際工科専門学校 8号館',
+    verifiedAddress: '日本国際工科専門学校 8号館',
   },
   contact: {
     phone: '',

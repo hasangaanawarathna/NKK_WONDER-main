@@ -15,7 +15,7 @@ const input = (overrides: Partial<RegistrationInput> = {}): RegistrationInput =>
 describe('allergy selection', () => {
   it('keeps no-known-allergies mutually exclusive', () => {
     expect(toggleAllergy(['peanuts'], 'none')).toEqual(['none'])
-    expect(toggleAllergy(['none'], 'eggs')).toEqual(['eggs'])
+    expect(toggleAllergy(['none'], 'peanuts')).toEqual(['peanuts'])
   })
 })
 
@@ -31,9 +31,12 @@ describe('RSVP validation and normalization', () => {
     expect(validateRegistration(input({ foodAllergies: [] }))).toBe('allergies')
   })
 
-  it('requires a description when Other is selected', () => {
-    expect(validateRegistration(input({ foodAllergies: ['other'] }))).toBe('otherAllergies')
-    expect(validateRegistration(input({ foodAllergies: ['other'], otherAllergies: 'Sesame oil' }))).toBeNull()
+  it('allows an unlisted allergy or dietary requirement without selecting a quick choice', () => {
+    expect(validateRegistration(input({ foodAllergies: [], otherAllergies: 'Sesame oil' }))).toBeNull()
+  })
+
+  it('does not allow no-known-allergies alongside another requirement', () => {
+    expect(validateRegistration(input({ foodAllergies: ['none'], otherAllergies: 'Sesame oil' }))).toBe('allergies')
   })
 
   it('clears food-allergy data for a non-attending guest', () => {

@@ -16,7 +16,7 @@ type RegistrationStatistics = { total_registered: number; total_attending: numbe
 
 const pageSize = 12
 const formatDate = (value: string, language: Language) => new Intl.DateTimeFormat(language === 'ja' ? 'ja-JP' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(new Date(value))
-const hasAllergy = (row: Registration) => row.attendance_status === 'attending' && row.food_allergies.some(item => item !== 'none')
+const hasAllergy = (row: Registration) => row.attendance_status === 'attending' && (row.food_allergies.some(item => item !== 'none') || Boolean(row.other_allergies?.trim()))
 const safeCell = (value: unknown) => {
   const source = String(value ?? '').replace(/\r?\n/g, ' ')
   const clean = /^[=+\-@]/.test(source) ? "'" + source : source
@@ -144,14 +144,14 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
     if (!error) { await loadRows(); await loadStatistics() }
   }
   const exportCsv = (source: Registration[], kitchen = false) => {
-    const headers = kitchen ? ['Guest ID', 'Guest name', 'Allergies', 'Other allergies', 'Special requests'] : ['Guest ID', 'Guest name', 'Attendance', 'Food allergies', 'Other allergies', 'Comments', 'Review status', 'Registered at']
+    const headers = kitchen ? ['Guest ID', 'Guest name', 'Allergies', 'Other food allergies or dietary requirements', 'Special requests'] : ['Guest ID', 'Guest name', 'Attendance', 'Food allergies', 'Other food allergies or dietary requirements', 'Comments', 'Review status', 'Registered at']
     const data = source.map(row => kitchen
       ? [row.guest_code, row.guest_name, row.food_allergies.filter(item => item !== 'none').join(', '), row.other_allergies, row.comments]
       : [row.guest_code, row.guest_name, row.attendance_status, row.food_allergies.join(', '), row.other_allergies, row.comments, row.review_status, formatDate(row.created_at, language)])
     download('\ufeff' + [headers, ...data].map(line => line.map(safeCell).join(',')).join('\r\n'), kitchen ? 'nkk-kitchen-allergies.csv' : 'nkk-registrations.csv')
   }
   const exportExcel = (source: Registration[]) => {
-    const xml = [['Guest ID', 'Guest name', 'Attendance', 'Food allergies', 'Other allergies', 'Comments', 'Review status', 'Registered at'], ...source.map(row => [row.guest_code, row.guest_name, row.attendance_status, row.food_allergies.join(', '), row.other_allergies ?? '', row.comments ?? '', row.review_status, formatDate(row.created_at, language)])]
+    const xml = [['Guest ID', 'Guest name', 'Attendance', 'Food allergies', 'Other food allergies or dietary requirements', 'Comments', 'Review status', 'Registered at'], ...source.map(row => [row.guest_code, row.guest_name, row.attendance_status, row.food_allergies.join(', '), row.other_allergies ?? '', row.comments ?? '', row.review_status, formatDate(row.created_at, language)])]
       .map(line => '<Row>' + line.map(value => '<Cell><Data ss:Type="String">' + String(/^[=+\-@]/.test(String(value)) ? "'" + value : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</Data></Cell>').join('') + '</Row>').join('')
     download('<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Registrations"><Table>' + xml + '</Table></Worksheet></Workbook>', 'nkk-registrations.xls', 'application/vnd.ms-excel')
   }
@@ -167,11 +167,15 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
   const localCounts = useMemo(() => ({ total: rows.length, attending: rows.filter(row => row.attendance_status === 'attending').length, absent: rows.filter(row => row.attendance_status === 'not_attending').length, allergies: rows.filter(hasAllergy).length, comments: rows.filter(row => row.comments).length, unread: rows.filter(row => row.comments && !row.is_comment_read).length }), [rows])
   const counts = useMemo(() => statistics ? { total: statistics.total_registered, attending: statistics.total_attending, absent: statistics.total_not_attending, allergies: statistics.guests_with_allergies, comments: statistics.guests_with_comments, unread: localCounts.unread } : localCounts, [statistics, localCounts])
   const notifications = useMemo(() => rows.filter(row => (row.comments && !row.is_comment_read) || (hasAllergy(row) && !row.allergy_reviewed_at) || row.review_status === 'new').slice(0, 8), [rows])
+  const otherAllergyLabel = t.rsvp.otherAllergies
   const allergyBreakdown = useMemo(() => {
     const totals = new Map<string, number>()
-    rows.filter(hasAllergy).forEach(row => row.food_allergies.filter(item => item !== 'none').forEach(item => totals.set(item, (totals.get(item) ?? 0) + 1)))
+    rows.filter(hasAllergy).forEach(row => {
+      row.food_allergies.filter(item => item !== 'none').forEach(item => totals.set(item, (totals.get(item) ?? 0) + 1))
+      if (row.other_allergies?.trim()) totals.set(otherAllergyLabel, (totals.get(otherAllergyLabel) ?? 0) + 1)
+    })
     return Array.from(totals.entries()).sort((a, b) => b[1] - a[1])
-  }, [rows])
+  }, [rows, otherAllergyLabel])
   const ratio = counts.total ? Math.round(counts.attending / counts.total * 100) : 0
   const setSection = (section: View) => { setView(section); setPage(0); setDrawerOpen(false) }
   useEffect(() => setPage(0), [query, attendance, allergyOnly, commentsOnly, unreadOnly, sort, view])

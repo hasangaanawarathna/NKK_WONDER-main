@@ -40,10 +40,13 @@ Never place the service-role key, the administrator email mapping, or an adminis
    - 202612050004_guest_codes_and_registration_statistics.sql
    - 202612050005_remove_temporary_guest_id_smoke_test_records.sql
    - 202612050006_remove_temporary_guest_id_retry_test.sql
+   - 202612050007_simplify_food_allergy_responses.sql
 
    The fourth migration is non-destructive. It backfills permanent `NKK-2027-####` Guest IDs, adds a uniqueness constraint and immutable-code trigger, exposes only a count-only public RPC, and creates administrator-only aggregate statistics. It does not grant anonymous `SELECT` access to private RSVP records.
 
    Migrations 005 and 006 are narrowly scoped historical cleanup migrations for the temporary production smoke-test records. They do not reset or otherwise alter the Guest ID sequence; on a fresh project they safely affect zero rows.
+
+   Migration 007 is non-destructive: it preserves every historical allergy value, permits the new private free-text dietary-requirement response, and includes that response in protected administrator statistics.
 
 2. Set server-only Edge Function secrets and deploy the functions:
 

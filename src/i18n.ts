@@ -33,6 +33,21 @@ export const translations = {
     visitor: { active: 'active visitors now', note: 'This is active browser tabs, not a count of unique people.' },
     admin: { title: 'Event Management', subtitle: 'Event Management System', signIn: 'Administrator Login', username: 'Username', usernameHint: 'admin', password: 'Password', showPassword: 'Show', hidePassword: 'Hide', loginHelp: 'Secure access for authorized administrators only.', returnToSite: 'Return to Guest Website', signingIn: 'Signing in…', invalidLogin: 'The username or password is incorrect.', rateLimited: 'Please wait a moment before trying again.', unauthorised: 'This account does not have administrator access.', logout: 'Sign out', loading: 'Loading…', overview: 'Overview', registrations: 'Guest Registrations', attendingGuests: 'Attending Guests', notAttending: 'Not Attending', allergyManagement: 'Food Allergies', comments: 'Guest Comments', qrManagement: 'QR Code Management', reports: 'Reports & Exports', settings: 'Settings', total: 'Registrations', attending: 'Attending', absent: 'Not attending', allergies: 'Allergy reports', commentsCount: 'With comments', unreadComments: 'Unread comments', activeTabs: 'Active tabs', latest: 'Latest registrations', quickActions: 'Quick actions', search: 'Search name', all: 'All', filterAttendance: 'Filter attendance', filterAllergy: 'Filter allergy', withComments: 'With comments', sortNewest: 'Newest first', sortName: 'Name', refresh: 'Refresh', exportCsv: 'Export CSV', exportExcel: 'Export Excel', exportKitchen: 'Kitchen allergy report', print: 'Print', delete: 'Delete', deleteConfirm: 'Delete this registration? This cannot be undone.', save: 'Save', cancel: 'Cancel', edit: 'Edit', view: 'View', noResults: 'No registrations match these filters.', noRegistrations: 'No registrations yet.', reference: 'Registration reference', registeredAt: 'Registered at', reviewStatus: 'Review status', new: 'New', underReview: 'Under review', completed: 'Completed', markRead: 'Mark as read', markUnread: 'Mark as unread', internalNotes: 'Internal administrator notes', internalNotesPlaceholder: 'Private follow-up or handover notes', notesPrivate: 'Only administrators can view these notes.', allergyReviewed: 'Reviewed', markAllergyReviewed: 'Mark allergy reviewed', kitchenNotice: 'This report is for catering preparation. Selection or review does not guarantee an allergen-free meal.', notification: 'Notifications', noNotifications: 'No new notifications.', registration: 'New registration', comment: 'New comment', allergy: 'New allergy information', administrator: 'Administrator', dashboard: 'Dashboard', of: 'of', close: 'Close', previous: 'Previous', next: 'Next', status: 'Status', commentsEmpty: 'No guest comments or requests yet.', reportReady: 'Your export is ready.' },
   },
-} as const
+}
+
+// Keep the short public allergy choices and the always-visible source-plan label
+// consistent in both languages without changing historical record labels.
+translations.ja.rsvp.allergyRequired = '選択肢を選ぶか、下欄にご記入ください。'
+translations.ja.rsvp.allergyRequiredError = '選択肢を選ぶか、食物アレルギー・食事に関するご要望をご記入ください。'
+translations.ja.rsvp.otherAllergies = 'その他の食物アレルギー・食事に関するご要望'
+translations.ja.rsvp.otherPlaceholder = '該当する場合はご記入ください。'
+translations.ja.rooms.intro = 'フロアを選択して、フロアマップをご確認ください。'
+translations.ja.rooms.original = 'オリジナルフロアマップ'
+translations.en.rsvp.allergyRequired = 'Choose an option, or use the field below.'
+translations.en.rsvp.allergyRequiredError = 'Please choose an option or specify another food allergy or dietary requirement.'
+translations.en.rsvp.otherAllergies = 'Other food allergies or dietary requirements'
+translations.en.rsvp.otherPlaceholder = 'Please specify if applicable.'
+translations.en.rooms.intro = 'Select your floor to view the floor plan.'
+translations.en.rooms.original = 'Original Floor Plan'
 
 export type Translation = (typeof translations)[Language]
