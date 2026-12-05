@@ -36,13 +36,23 @@ Deno.serve(async request => {
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const rateKey = await hash(`${ip}|${request.headers.get('user-agent') || 'unknown'}`)
   const service = createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } })
-  const rate = await service.rpc('consume_admin_login_rate_limit', { p_identifier: rateKey })
-  if (rate.error || rate.data !== true) return reply(429, { error: 'Too many attempts.' })
+  const rate = await service.rpc('check_admin_login_rate_limit', { p_identifier: rateKey })
+  if (rate.error) return reply(503, { error: 'Login is temporarily unavailable.' })
+  if (rate.data !== true) return reply(429, { error: 'Too many attempts.' })
 
   // The email mapping stays in the server-only Edge Function secret. The browser
   // receives only the authenticated Supabase session, never the email or password.
   const { data, error } = await service.auth.signInWithPassword({ email: adminEmail, password })
-  if (error || !data.session) return reply(401, { error: 'Invalid credentials.' })
+  if (error || !data.session) {
+    if (error?.status === 429) return reply(429, { error: 'Too many attempts.' })
+    if (error && error.status !== 400 && error.status !== 401) return reply(503, { error: 'Login is temporarily unavailable.' })
+    const recorded = await service.rpc('record_admin_login_failure', { p_identifier: rateKey })
+    if (recorded.error) return reply(503, { error: 'Login is temporarily unavailable.' })
+    return reply(401, { error: 'Invalid credentials.' })
+  }
+
+  const reset = await service.rpc('reset_admin_login_rate_limit', { p_identifier: rateKey })
+  if (reset.error) return reply(503, { error: 'Login is temporarily unavailable.' })
 
   return reply(200, {
     session: {

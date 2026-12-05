@@ -10,7 +10,7 @@ Mobile-first React/Vite guest guide for the Hotel Management Course Graduation P
 - Private RSVP form with an explicit attendance choice, three touch-friendly allergy cards, conditional Other-allergy detail, idempotent submissions, and no public guest list.
 - A compact Google Maps venue action using the confirmed school-building query, without invented route information or coordinates.
 - Interactive floor plans with floor tabs, room highlighting, zoom, fullscreen, touch panning, direct links, and an always-visible, enlargable source floor-plan image.
-- Premium administrator login at /admin, fixed username admin, server-side username-to-email mapping, Supabase authorization, review workflows, notifications, and responsive guest management.
+- Administrator login at /admin with the fixed username admin, server-side username-to-email mapping, persistent Supabase Auth sessions, device-local logout, review workflows, notifications, and responsive guest management.
 - Sanitized CSV and Excel-compatible XLS exports, a kitchen allergy report, and print styles.
 
 ## Local development
@@ -41,12 +41,15 @@ Never place the service-role key, the administrator email mapping, or an adminis
    - 202612050005_remove_temporary_guest_id_smoke_test_records.sql
    - 202612050006_remove_temporary_guest_id_retry_test.sql
    - 202612050007_simplify_food_allergy_responses.sql
+   - 202612060001_admin_sessions_and_temporary_cleanup.sql
 
    The fourth migration is non-destructive. It backfills permanent `NKK-2027-####` Guest IDs, adds a uniqueness constraint and immutable-code trigger, exposes only a count-only public RPC, and creates administrator-only aggregate statistics. It does not grant anonymous `SELECT` access to private RSVP records.
 
    Migrations 005 and 006 are narrowly scoped historical cleanup migrations for the temporary production smoke-test records. They do not reset or otherwise alter the Guest ID sequence; on a fresh project they safely affect zero rows.
 
    Migration 007 is non-destructive: it preserves every historical allergy value, permits the new private free-text dietary-requirement response, and includes that response in protected administrator statistics.
+
+   Migration 202612060001 changes administrator login limits to 20 failed attempts per hashed network/browser identifier in a fixed five-minute window. Successful logins clear that identifier's counter. It schedules hourly cleanup of stale visitor-presence and expired rate-limit rows only; it does not modify registrations, administrator records, Guest IDs, or Auth users. It enables the supported `pg_cron` extension if needed.
 
 2. Set server-only Edge Function secrets and deploy the functions:
 
@@ -57,7 +60,7 @@ supabase functions deploy submit-registration --no-verify-jwt
 supabase functions deploy admin-login --no-verify-jwt
 ~~~
 
-   submit-registration validates private RSVP input, limits attempts using a hashed network/browser key, and supports idempotent retries. It returns the database-generated Guest ID for a newly saved RSVP or a same-token retry. admin-login maps only the username admin to ADMIN_LOGIN_EMAIL on the server, rate limits attempts, and returns a regular Supabase user session. The browser never receives the email mapping or password.
+   submit-registration validates private RSVP input, limits attempts using a hashed network/browser key, and supports idempotent retries. It returns the database-generated Guest ID for a newly saved RSVP or a same-token retry. admin-login maps only the username admin to ADMIN_LOGIN_EMAIL on the server, counts failed password checks only, and returns a regular Supabase user session. The browser never receives the email mapping or password.
 
 3. In Supabase Authentication, create the user whose email exactly matches ADMIN_LOGIN_EMAIL. Set a memorable password of at least 12 characters in Supabase Auth. Do not store that password in the project.
 
@@ -68,7 +71,9 @@ insert into public.event_admins (user_id)
 select id from auth.users where email = 'administrator@example.com';
 ~~~
 
-5. Sign in at /admin with username admin and that Supabase Auth password. The event_admins allow-list and Row Level Security enforce access to registrations, private comments, allergies, review state, and internal notes. Disable public administrator registration in Supabase Authentication.
+5. In Supabase Authentication → Sessions, configure the maximum session lifetime (Time-box user sessions) to 12 hours when the project's plan exposes that control. Keep Single session per user disabled so organizers can use separate devices. If the setting is unavailable, the 12-hour duration is not enforced; Supabase's normal persistent sessions and token refresh remain enabled.
+
+6. Sign in at /admin with username admin and that Supabase Auth password. Existing valid sessions are restored on page refresh; the logout button ends the session on that device/browser only. The event_admins allow-list and Row Level Security enforce access to registrations, private comments, allergies, review state, and internal notes. Disable public administrator registration in Supabase Authentication.
 
 ## Venue configuration
 
@@ -82,7 +87,7 @@ Proposed process for organizer approval:
 
 1. Confirm a retention date before the event; a reasonable starting proposal is 30 days after the event, unless school policy requires a different period.
 2. Restrict exports to the named event organizers and delete locally downloaded kitchen or spreadsheet reports once their operational purpose has ended.
-3. After the approved retention date, have a database owner delete or anonymize RSVP records and rate-limit records according to the organizer's written decision. Do not reset the Guest ID sequence: identifiers must never be reused.
+3. After the approved retention date, have a database owner delete or anonymize RSVP records according to the organizer's written decision. Temporary visitor-presence and rate-limit records are cleaned hourly by the scheduled database job. Do not reset the Guest ID sequence: identifiers must never be reused.
 4. Record the completion date and the person who performed the cleanup without retaining guest details in that record.
 
 ## Recovery

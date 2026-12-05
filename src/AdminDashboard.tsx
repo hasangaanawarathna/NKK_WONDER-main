@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Bell, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, Download, FileSpreadsheet, LayoutDashboard, LogOut, Menu, MessageSquareText, Printer, Search, ShieldCheck, Soup, Trash2, Users, X } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import { translations, type Language } from './i18n'
+import { classifyAdminLoginError } from './lib/admin-login'
 
 type ReviewStatus = 'new' | 'under_review' | 'completed'
 type View = 'overview' | 'registrations' | 'allergies' | 'comments'
@@ -82,17 +83,7 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
     if (!error && data && typeof data[0]?.total_registered === 'number') setStatistics(data[0] as RegistrationStatistics)
   }
   useEffect(() => {
-    let mounted = true
-    const requireFreshLogin = async () => {
-      // Do not restore an earlier administrator session when /admin is opened.
-      // A password is required for every new administrator visit.
-      await supabase?.auth.signOut({ scope: 'local' })
-      if (mounted) { setAuthorised(false); setSessionReady(true) }
-    }
-    const clearLocalSessionOnExit = () => { void supabase?.auth.signOut({ scope: 'local' }) }
-    void requireFreshLogin()
-    window.addEventListener('pagehide', clearLocalSessionOnExit)
-    return () => { mounted = false; window.removeEventListener('pagehide', clearLocalSessionOnExit) }
+    void checkAuthorisation()
   }, [])
   useEffect(() => { void loadRows(); void loadActiveTabs(); void loadStatistics() }, [authorised])
   useEffect(() => {
@@ -113,20 +104,33 @@ export default function AdminDashboard({ language, setLanguage }: Props) {
     event.preventDefault()
     if (!supabase || signingIn) return
     setSigningIn(true); setAuthError('')
-    const { data, error } = await supabase.functions.invoke('admin-login', { body: { username, password } })
-    const session = data?.session
-    if (error || !session?.access_token || !session?.refresh_token) {
-      setAuthError(error?.message?.includes('429') ? t.admin.rateLimited : t.admin.invalidLogin)
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-login', { body: { username, password } })
+      if (error) {
+        const status = error.context instanceof Response ? error.context.status : undefined
+        setAuthError(t.admin[classifyAdminLoginError(status, error.name === 'FunctionsFetchError')])
+        return
+      }
+      const session = data?.session
+      if (!session?.access_token || !session?.refresh_token) {
+        setAuthError(t.admin.loginUnavailable)
+        return
+      }
+      const { error: sessionError } = await supabase.auth.setSession(session)
+      if (sessionError) {
+        setAuthError(t.admin.loginUnavailable)
+        return
+      }
+      setPassword('')
+      await checkAuthorisation()
+    } catch {
+      setAuthError(t.admin.networkError)
+    } finally {
       setSigningIn(false)
-      return
     }
-    const { error: sessionError } = await supabase.auth.setSession(session)
-    setPassword(''); setSigningIn(false)
-    if (sessionError) { setAuthError(t.admin.invalidLogin); return }
-    await checkAuthorisation()
   }
   const signOut = async () => {
-    await supabase?.auth.signOut()
+    await supabase?.auth.signOut({ scope: 'local' })
     setAuthorised(false); setRows([]); setView('overview'); setSessionReady(true)
   }
   const leaveAdmin = async () => {
