@@ -16,7 +16,7 @@ export const hotelConfig = {
     verifiedAddress: '日本国際工科専門学校8号館',
     stationNameJa: 'JR新松戸駅',
     stationNameEn: 'JR Shin-Matsudo Station',
-    venueShareUrl: 'https://share.google/kjJRAupF64jr4KdEU',
+    stationShareUrl: 'https://share.google/QAan3DvuvYcliyinh',
   },
   contact: {
     phone: '',

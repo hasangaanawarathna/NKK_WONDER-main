@@ -5,8 +5,8 @@ import { allergyKeys, normaliseForSubmission, toggleAllergy, validateRegistratio
 import type { Language, Translation } from './i18n'
 
 type Props = { language: Language; t: Translation; onNavigate: (id: string) => void }
-type FormState = { guestName: string; attendanceStatus: AttendanceStatus | ''; foodAllergies: AllergyKey[]; comments: string; submissionToken: string }
-const freshState = (): FormState => ({ guestName: '', attendanceStatus: '', foodAllergies: [], comments: '', submissionToken: crypto.randomUUID() })
+type FormState = { guestName: string; attendanceStatus: AttendanceStatus | ''; foodAllergies: AllergyKey[]; otherAllergies: string; comments: string; submissionToken: string }
+const freshState = (): FormState => ({ guestName: '', attendanceStatus: '', foodAllergies: [], otherAllergies: '', comments: '', submissionToken: crypto.randomUUID() })
 
 export default function GuestRegistration({ language, t, onNavigate }: Props) {
   const [form, setForm] = useState<FormState>(freshState)
@@ -15,7 +15,7 @@ export default function GuestRegistration({ language, t, onNavigate }: Props) {
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
-    if (form.attendanceStatus === 'not_attending') setForm(current => ({ ...current, foodAllergies: [] }))
+    if (form.attendanceStatus === 'not_attending') setForm(current => ({ ...current, foodAllergies: [], otherAllergies: '' }))
   }, [form.attendanceStatus])
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -24,7 +24,7 @@ export default function GuestRegistration({ language, t, onNavigate }: Props) {
     const input = { ...form, language }
     const problem = validateRegistration(input)
     if (problem) {
-      setError(problem === 'name' ? t.rsvp.requiredName : problem === 'attendance' ? t.rsvp.selectStatus : problem === 'allergies' ? t.rsvp.allergyRequiredError : t.rsvp.genericError)
+      setError(problem === 'name' ? t.rsvp.requiredName : problem === 'attendance' ? t.rsvp.selectStatus : problem === 'allergies' ? t.rsvp.allergyRequiredError : problem === 'otherAllergies' ? t.rsvp.otherAllergyRequired : t.rsvp.genericError)
       return
     }
     if (!supabase) { setError(t.rsvp.unavailable); return }
@@ -42,7 +42,7 @@ export default function GuestRegistration({ language, t, onNavigate }: Props) {
       <label htmlFor="registration-name">{t.rsvp.name}<input id="registration-name" required maxLength={100} autoComplete="name" value={form.guestName} onChange={event => setForm({ ...form, guestName: event.target.value })} placeholder={t.rsvp.namePlaceholder} disabled={submitting} /></label>
       <div className="field-counter"><span>{form.guestName.length}/100</span></div>
       <fieldset><legend>{t.rsvp.attend}</legend><div className="attendance-options"><label className={form.attendanceStatus === 'attending' ? 'choice selected' : 'choice'}><input type="radio" name="attendance" value="attending" checked={form.attendanceStatus === 'attending'} onChange={() => setForm({ ...form, attendanceStatus: 'attending' })} />{t.rsvp.attending}</label><label className={form.attendanceStatus === 'not_attending' ? 'choice selected' : 'choice'}><input type="radio" name="attendance" value="not_attending" checked={form.attendanceStatus === 'not_attending'} onChange={() => setForm({ ...form, attendanceStatus: 'not_attending' })} />{t.rsvp.notAttending}</label></div></fieldset>
-      {form.attendanceStatus === 'attending' && <fieldset className="allergy-fieldset"><legend>{t.rsvp.allergyTitle}</legend><p className="field-help">{t.rsvp.allergyRequired}</p><div className="allergy-grid">{allergyKeys.map(key => <label key={key} className={form.foodAllergies.includes(key) ? 'allergy-choice selected' : 'allergy-choice'}><input type="checkbox" checked={form.foodAllergies.includes(key)} onChange={() => setForm({ ...form, foodAllergies: toggleAllergy(form.foodAllergies, key) })} />{t.allergies[key]}</label>)}</div></fieldset>}
+      {form.attendanceStatus === 'attending' && <fieldset className="allergy-fieldset"><legend>{t.rsvp.allergyTitle}</legend><p className="field-help">{t.rsvp.allergyRequired}</p><div className="allergy-grid">{allergyKeys.map(key => <label key={key} className={form.foodAllergies.includes(key) ? 'allergy-choice selected' : 'allergy-choice'}><input type="checkbox" checked={form.foodAllergies.includes(key)} onChange={() => { const next = toggleAllergy(form.foodAllergies, key); setForm({ ...form, foodAllergies: next, otherAllergies: next.includes('other') ? form.otherAllergies : '' }) }} />{t.allergies[key]}</label>)}</div>{form.foodAllergies.includes('other') && <label htmlFor="other-allergies">{t.rsvp.otherAllergies}<textarea id="other-allergies" maxLength={500} value={form.otherAllergies} onChange={event => setForm({ ...form, otherAllergies: event.target.value })} placeholder={t.rsvp.otherPlaceholder} /></label>}</fieldset>}
       <label htmlFor="comments">{t.rsvp.comments}<textarea id="comments" maxLength={500} value={form.comments} onChange={event => setForm({ ...form, comments: event.target.value })} placeholder={t.rsvp.commentsPlaceholder} /></label><div className="field-counter"><span>{form.comments.length}/500</span></div>
       <p className="privacy-notice"><ShieldCheck aria-hidden="true" />{t.rsvp.privacy}</p>
       {error && <p className="form-message error" role="alert">{error}</p>}

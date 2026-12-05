@@ -1,85 +1,94 @@
 # NKK Wonder Hotel — Graduation Project Guest Experience
 
-Mobile-first React/Vite guest guide for the Hotel Management Course Graduation Project. It keeps the supplied branding and SVG floor plans while adding private RSVP registration, bilingual Japanese/English content, permanent QR access, directions, and a protected administrator route.
+Mobile-first React/Vite guest guide for the Hotel Management Course Graduation Project. It preserves the supplied branding and SVG floor plans while providing private RSVP registration, bilingual Japanese/English content, QR access, directions, and a protected administrator workspace.
 
-## What is included
+## Included experience
 
-- Japanese-first language switcher (stored in `localStorage`) with English translations and a dynamic document language.
-- Event information for Monday, 15 February 2027, 12:45 PM JST, a JST-safe countdown, and downloadable calendar invite.
-- Scannable SVG/canvas QR invitation, PNG and SVG downloads, native share fallback, LINE, WhatsApp, email, print view, full-screen view, and permanent deep links for RSVP, location, and each floor.
-- Private RSVP form with explicit attendance choice, mutually exclusive allergy selections, `Other` detail, character limits, retry-safe idempotency token, and no public response list.
-- Google Maps search/directions links without invented coordinates or automatic location requests.
-- Preserved interactive SVG floor plans with searchable rooms/facilities, deep links, zoom/reset, touch panning, selected-room focus/highlighting, full-screen map, legend, QR links, and original image viewer.
-- Anonymous heartbeat visitor indicator retained without linking visitor IDs to RSVP details.
-- `/admin` dashboard with Supabase Auth sign-in, server-enforced authorization, live counts, search/filter/sort/pagination, edits/deletes, sanitized CSV and Excel-compatible `.xls` exports, kitchen allergy export, and print view.
+- Japanese-first language switcher saved in localStorage, with English support.
+- Event information, a JST-safe countdown, and a calendar invitation for Monday, 15 February 2027 at 12:45 PM JST.
+- Scannable invitation QR code with PNG/SVG download, native sharing, LINE, WhatsApp, email, print, and full-screen modes.
+- Private RSVP form with attendance cards, touch-friendly allergy chips, Other allergy detail, idempotent submissions, and no public guest list.
+- Google Maps venue, station, and current-location direction links without invented coordinates or journey times.
+- Searchable interactive floor plans with deep links, room highlighting, zoom, fullscreen, touch panning, and floor QR links.
+- Premium administrator login at /admin, fixed username admin, server-side username-to-email mapping, Supabase authorization, review workflows, notifications, and responsive guest management.
+- Sanitized CSV and Excel-compatible XLS exports, a kitchen allergy report, and print styles.
 
 ## Local development
 
-```bash
+~~~bash
 npm install
 copy .env.example .env.local
 npm run dev
-```
+~~~
 
-Set only the browser-safe Supabase values in `.env.local`:
+Set only browser-safe values in .env.local:
 
-```env
+~~~env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
-```
+~~~
 
-Never place `SUPABASE_SERVICE_ROLE_KEY` in a `VITE_` variable, Cloudflare Pages build variable, browser source file, or Git repository.
+Never place the service-role key, the administrator email mapping, or an administrator password in a VITE variable, browser source, Cloudflare Pages build variable, or Git repository.
 
 ## Supabase setup
 
-1. Apply every migration in `supabase/migrations/` in filename order using the Supabase CLI or SQL Editor. The new private RSVP migration is `202612050001_private_guest_registrations.sql`.
-2. Set the service-role secret for the Edge Function. This is server-only:
+1. Apply migrations in supabase/migrations in filename order. Run both:
 
-   ```bash
-   supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_SERVICE_ROLE_KEY
-   supabase functions deploy submit-registration --no-verify-jwt
-   ```
+   - 202612050001_private_guest_registrations.sql
+   - 202612050002_admin_dashboard_workflow.sql
 
-   The function has its own server-side input validation, a hashed network/browser rate-limit key, and idempotency protection. It is intentionally public because guests do not sign in.
-3. In Supabase Authentication, create each administrator account. Then, while connected as a database owner, grant access explicitly:
+   The second migration is non-destructive: it only adds private review metadata and a server-only administrator-login rate-limit table.
 
-   ```sql
-   insert into public.event_admins (user_id)
-   select id from auth.users where email = 'administrator@example.com';
-   ```
+2. Set server-only Edge Function secrets and deploy the functions:
 
-4. Sign in at `/admin`. Only users represented in `public.event_admins` can read, edit, delete, or export registrations. This restriction is implemented by RLS, not only by the React UI.
+~~~bash
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_SERVICE_ROLE_KEY
+supabase secrets set ADMIN_LOGIN_EMAIL=administrator@example.com
+supabase functions deploy submit-registration --no-verify-jwt
+supabase functions deploy admin-login --no-verify-jwt
+~~~
 
-The migration preserves the legacy `public_feedback` table and existing records, but revokes the public read/submit RPCs because the new project does not publish guest names, messages, attendance, or allergy data.
+   submit-registration validates private RSVP input, limits attempts using a hashed network/browser key, and supports idempotent retries. admin-login maps only the username admin to ADMIN_LOGIN_EMAIL on the server, rate limits attempts, and returns a regular Supabase user session. The browser never receives the email mapping or password.
+
+3. In Supabase Authentication, create the user whose email exactly matches ADMIN_LOGIN_EMAIL. Set a memorable password of at least 12 characters in Supabase Auth. Do not store that password in the project.
+
+4. While connected as a database owner, grant the user access:
+
+~~~sql
+insert into public.event_admins (user_id)
+select id from auth.users where email = 'administrator@example.com';
+~~~
+
+5. Sign in at /admin with username admin and that Supabase Auth password. The event_admins allow-list and Row Level Security enforce access to registrations, private comments, allergies, review state, and internal notes. Disable public administrator registration in Supabase Authentication.
 
 ## Venue configuration
 
-`src/config.ts` intentionally uses a named Google Maps query for `日本国際工科専門学校 8号館`; no street address, latitude/longitude, or travel time is invented. Before printing/distributing invitations, set `venue.verifiedAddress` to the confirmed address. That value will be displayed and copied by the venue card.
+src/config.ts intentionally uses a named Google Maps query for the venue, rather than inventing a street address, coordinates, or walking time. Confirm and set venue.verifiedAddress before distributing invitations. The supplied Shin-Matsudo station share link is retained.
 
 ## Privacy and retention
 
-RSVP records contain attendance, optional comments, and potentially sensitive allergy information. They are private by default. Establish a post-event retention date with the event organizer and then delete or anonymize the records through the administrator workflow/database owner. Kitchen exports contain only name and allergy data needed for catering.
+RSVP records include attendance, optional comments, and potentially sensitive allergy information. They are private by default. Establish a post-event retention date with the event organizer, then delete or anonymize data through the administrator workflow/database owner. Kitchen exports include only the information needed for catering and must be handled privately.
 
 ## Cloudflare Pages deployment
 
-Use the existing Cloudflare Pages project and production domain (`https://nkk-wonder.pages.dev`). Do not deploy from this repository until Supabase configuration and the verified venue address are ready.
+Use the existing Cloudflare Pages project and production domain: https://nkk-wonder.pages.dev.
 
-1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in **Workers & Pages → Settings → Variables and Secrets** for Production (and Preview if needed).
+1. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Workers & Pages → Settings → Variables and Secrets for Production (and Preview if needed).
 2. Build locally:
 
-   ```bash
-   npm run build
-   ```
+~~~bash
+npm run build
+~~~
 
-3. Continue the existing project deployment method: push the configured Git branch, or upload `dist` only if the project already uses Direct Upload.
+3. Push the configured branch, or upload dist only if the project already uses Direct Upload.
 
-`public/_redirects` supplies the Cloudflare SPA fallback, so `/admin` and QR deep links continue to work after refresh.
+public/_redirects supplies the SPA fallback, so /admin and QR deep links work after refresh. Edge Functions and their secrets are deployed in Supabase, not Cloudflare Pages.
 
-## Verification commands
+## Verification
 
-```bash
+~~~bash
 npm test
 npm run build
-```
+~~~
 
-The automated tests cover RSVP validation, allergy mutual exclusion, and clearing allergy data for a non-attending guest. Build verification covers TypeScript and production asset generation. Supabase submission, RLS, Edge Function deployment, administrator login, and Google Maps destination resolution require the real project configuration and were not run from this repository.
+The automated tests cover RSVP validation, mutually exclusive No Allergy behavior, and clearing allergies for non-attending guests. Supabase deployment, RLS behavior against a real project, administrator authentication, and Google Maps destination resolution require project credentials and were not run from this repository.
