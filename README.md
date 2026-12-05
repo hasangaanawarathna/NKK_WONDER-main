@@ -38,8 +38,12 @@ Never place the service-role key, the administrator email mapping, or an adminis
    - 202612050002_admin_dashboard_workflow.sql
    - 202612050003_grant_edge_function_registration_access.sql
    - 202612050004_guest_codes_and_registration_statistics.sql
+   - 202612050005_remove_temporary_guest_id_smoke_test_records.sql
+   - 202612050006_remove_temporary_guest_id_retry_test.sql
 
    The fourth migration is non-destructive. It backfills permanent `NKK-2027-####` Guest IDs, adds a uniqueness constraint and immutable-code trigger, exposes only a count-only public RPC, and creates administrator-only aggregate statistics. It does not grant anonymous `SELECT` access to private RSVP records.
+
+   Migrations 005 and 006 are narrowly scoped historical cleanup migrations for the temporary production smoke-test records. They do not reset or otherwise alter the Guest ID sequence; on a fresh project they safely affect zero rows.
 
 2. Set server-only Edge Function secrets and deploy the functions:
 
