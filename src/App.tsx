@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Clock3, Home, MapPin, Menu, Navigation, Send, ShieldCheck, X } from 'lucide-react'
 import GuestRegistration from './GuestRegistration'
 import RegistrationCount from './RegistrationCount'
@@ -25,6 +25,7 @@ function App() {
   const [initialFloor, setInitialFloor] = useState<Floor>(1)
   const [initialRoom, setInitialRoom] = useState('')
   const [activeSection, setActiveSection] = useState('home')
+  const menuRef = useRef<HTMLElement>(null)
   const t = translations[language]
   const isAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin'
   const venueMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(destination)
@@ -33,6 +34,13 @@ function App() {
     setMenu(false)
   }
   useEffect(() => { localStorage.setItem('nkk-language', language); document.documentElement.lang = language }, [language])
+  useEffect(() => {
+    if (!menu) return
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false) }
+    document.addEventListener('keydown', closeOnEscape)
+    window.requestAnimationFrame(() => menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus())
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [menu])
   useEffect(() => { const timer = window.setInterval(() => setRemaining(countdown(hotelConfig.event.startsAt)), 1000); return () => window.clearInterval(timer) }, [])
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -44,12 +52,15 @@ function App() {
   }, [])
   useEffect(() => {
     const targets = ['home', 'rsvp', 'location', 'rooms'].map(id => document.getElementById(id)).filter((element): element is HTMLElement => Boolean(element))
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-      if (visible) setActiveSection(visible.target.id)
-    }, { rootMargin: '-25% 0px -45% 0px', threshold: [0.1, 0.4, 0.7] })
-    targets.forEach(target => observer.observe(target))
-    return () => observer.disconnect()
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * .35
+      const current = targets.reduce<HTMLElement | null>((candidate, target) => target.getBoundingClientRect().top <= marker ? target : candidate, null) ?? targets[0]
+      if (current) setActiveSection(current.id)
+    }
+    updateActiveSection()
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
+    window.addEventListener('resize', updateActiveSection)
+    return () => { window.removeEventListener('scroll', updateActiveSection); window.removeEventListener('resize', updateActiveSection) }
   }, [])
   const addCalendar = () => {
     const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NKK Wonder Hotel//Graduation Project//EN', 'BEGIN:VEVENT', 'UID:nkk-wonder-20270215@nkk-wonder.pages.dev', 'DTSTAMP:20260101T000000Z', 'DTSTART:20270215T034500Z', 'DTEND:20270215T060000Z', 'SUMMARY:' + hotelConfig.event.titleEn, 'LOCATION:' + hotelConfig.venue.nameJa, 'URL:' + hotelConfig.siteUrl, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')
@@ -60,7 +71,7 @@ function App() {
     <a className="skip-link" href="#main-content">本文へ / Skip to content</a>
     <header className="site-header">
       <button className="brand" onClick={() => scrollTo('home')} aria-label="NKK Wonder Hotel home"><span className="brand-mark"><img src={asset('nkk-sakura-fuji-emblem.png')} alt="" /></span><span><strong>NKK</strong><small>WONDER HOTEL</small></span></button>
-      <nav id="main-navigation" className={menu ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation"><button className={activeSection === 'home' ? 'active' : ''} onClick={() => scrollTo('home')}>{t.nav.home}</button><button className={activeSection === 'rsvp' ? 'active' : ''} onClick={() => scrollTo('rsvp')}>{t.nav.rsvp}</button><button className={activeSection === 'location' ? 'active' : ''} onClick={() => scrollTo('location')}>{t.nav.location}</button><button className={activeSection === 'rooms' ? 'active' : ''} onClick={() => scrollTo('rooms')}>{t.nav.rooms}</button></nav>
+      <nav ref={menuRef} id="main-navigation" className={menu ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation"><button className={activeSection === 'home' ? 'active' : ''} onClick={() => scrollTo('home')}>{t.nav.home}</button><button className={activeSection === 'rsvp' ? 'active' : ''} onClick={() => scrollTo('rsvp')}>{t.nav.rsvp}</button><button className={activeSection === 'location' ? 'active' : ''} onClick={() => scrollTo('location')}>{t.nav.location}</button><button className={activeSection === 'rooms' ? 'active' : ''} onClick={() => scrollTo('rooms')}>{t.nav.rooms}</button></nav>
       <div className="header-actions"><div className="language-switch"><button onClick={() => setLanguage('ja')} className={language === 'ja' ? 'selected' : ''}>日本語</button><button onClick={() => setLanguage('en')} className={language === 'en' ? 'selected' : ''}>EN</button></div><a className="header-admin-link" href="/admin" aria-label={t.nav.admin}><ShieldCheck />{t.nav.admin}</a><button className="menu-button" onClick={() => setMenu(!menu)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="main-navigation">{menu ? <X /> : <Menu />}</button></div>
     </header>
     <main id="main-content">
