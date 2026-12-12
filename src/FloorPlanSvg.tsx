@@ -2,15 +2,15 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { floorPlans, type Floor, type PlanCategory, type PlanDoor, type PlanSpace, type RestroomBlock, type StairBlock } from './floorPlans'
 
 const categoryMeta: Record<PlanCategory, { ja: string; en: string; color: string }> = {
-  classroom: { ja: '教室', en: 'Classroom', color: '#76508a' },
-  staff: { ja: '教員室・事務室', en: 'Staff Room / Office', color: '#70a84f' },
-  infirmary: { ja: '保健室', en: 'Infirmary', color: '#e99845' },
-  lounge: { ja: 'ラウンジ', en: 'Lounge', color: '#f1d827' },
-  hall: { ja: 'ホール', en: 'Hall', color: '#f2df86' },
-  reception: { ja: '応接室', en: 'Reception Room', color: '#d6d8d3' },
-  deck: { ja: 'ウッドデッキ', en: 'Wood Deck', color: '#865c39' },
-  corridor: { ja: '廊下', en: 'Corridor', color: '#f2df86' },
-  unverified: { ja: '名称不明', en: 'Label unclear', color: '#e5ad68' },
+  classroom: { ja: '教室', en: 'Classroom', color: '#8d5d92' },
+  staff: { ja: '教員室・事務室', en: 'Staff Room / Office', color: '#77916d' },
+  infirmary: { ja: '保健室', en: 'Infirmary', color: '#e7a66a' },
+  lounge: { ja: 'ラウンジ', en: 'Lounge', color: '#e8c376' },
+  hall: { ja: 'ホール', en: 'Hall', color: '#f3dfaa' },
+  reception: { ja: '応接室', en: 'Reception Room', color: '#ded7df' },
+  deck: { ja: 'ウッドデッキ', en: 'Wood Deck', color: '#9a6f56' },
+  corridor: { ja: '廊下', en: 'Corridor', color: '#f3dfaa' },
+  unverified: { ja: '名称不明', en: 'Label unclear', color: '#d99674' },
 }
 
 function SpaceLabel({ space }: { space: PlanSpace }) {
@@ -36,7 +36,7 @@ function RestroomSymbol({ block, clipPrefix }: { block: RestroomBlock; clipPrefi
   const half = block.width / 2
   return <g className="plan-restroom" role="img" aria-label="男性・女性トイレ / Male and female toilets">
     <defs><clipPath id={clipId}><rect x={block.x} y={block.y} width={block.width} height={block.height} rx="3"/></clipPath></defs>
-    <g clipPath={`url(#${clipId})`}><rect x={block.x} y={block.y} width={half} height={block.height} fill="#7bb7df"/><rect x={block.x + half} y={block.y} width={half} height={block.height} fill="#e8a9bd"/></g>
+    <g clipPath={`url(#${clipId})`}><rect x={block.x} y={block.y} width={half} height={block.height} fill="#a7c6d8"/><rect x={block.x + half} y={block.y} width={half} height={block.height} fill="#e9b7c9"/></g>
     <rect className="plan-facility-outline" x={block.x} y={block.y} width={block.width} height={block.height} rx="3"/>
     <line className="plan-restroom-divider" x1={block.x + half} y1={block.y + 5} x2={block.x + half} y2={block.y + block.height - 5}/>
     <g className="plan-person-icon plan-person-male" transform={`translate(${block.x + half * .5} ${block.y + block.height * .3})`} aria-hidden="true"><circle r="5"/><path d="M0 9 V30 M-10 16 H10 M0 30 L-8 45 M0 30 L8 45"/></g>

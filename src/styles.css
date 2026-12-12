@@ -331,3 +331,58 @@ body,.app-shell{background:var(--ivory)}
 .admin-sidebar,.confirmation-card>header{background:linear-gradient(180deg,#43254b 0%,#5c3560 100%)}
 .admin-topbar{background:rgba(255,248,245,.94);border-bottom-color:var(--soft-line)}
 .admin-metrics article,.dashboard-card,.registration-card,.comment-admin-card,.allergy-table article,.report-cards article,.simple-admin-panel{border-color:var(--soft-line)}
+
+/* Final Charm treatment: plum depth, blossom surfaces, and apricot accents. */
+::selection{background:#f1ccd9;color:#43254b}
+.site-header{box-shadow:0 1px 16px rgba(67,37,75,.08)}
+.brand-mark{box-shadow:0 4px 12px rgba(67,37,75,.12)}
+.main-nav button:hover,.main-nav button.active{color:#7b4c82}
+.main-nav button:after{background:#e7a66a}
+.header-admin-link{border-color:#d8b0c8;background:#fffafd}.header-admin-link:hover{background:#faedf7;color:#7b4c82}
+.language-switch{border-color:#e3cddd;background:#fffafd}.language-switch button.selected{background:#43254b}
+
+.welcome-section{position:relative;isolation:isolate;overflow:hidden}
+.welcome-section:before,.welcome-section:after{position:absolute;z-index:-1;content:'';border-radius:50%;pointer-events:none}
+.welcome-section:before{width:500px;height:500px;right:-220px;top:-270px;background:radial-gradient(circle,rgba(255,230,241,.18) 0 2px,transparent 3px);background-size:25px 25px;opacity:.82}
+.welcome-section:after{width:480px;height:480px;left:46%;bottom:-400px;background:radial-gradient(circle,rgba(243,189,137,.2),transparent 68%)}
+.welcome-grid{position:relative}.hero-buttons .primary-button{box-shadow:0 10px 26px rgba(23,11,27,.28)}
+.primary-button{border-color:rgba(255,255,255,.25);box-shadow:0 9px 22px rgba(117,70,50,.16)}
+.primary-button:hover:not(:disabled){box-shadow:0 12px 27px rgba(117,70,50,.24)}
+.secondary-button,.icon-label-button{border-color:#e5cfdb;background:#fffdfd}.secondary-button:hover,.icon-label-button:hover{color:#7b4c82}
+
+.event-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fffdfd,#fff7fa);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.event-card:before{position:absolute;top:0;bottom:0;left:0;width:4px;content:'';background:linear-gradient(#e7a66a,#d996b6)}
+.event-card:hover{border-color:#d9bbcf;box-shadow:0 12px 26px rgba(67,37,75,.10);transform:translateY(-3px)}
+.event-card svg{color:#8d5d92}.countdown-card{box-shadow:0 16px 32px rgba(85,47,91,.2)}
+.qr-card{background:linear-gradient(145deg,#fffdfd,#fff5f9);box-shadow:0 14px 32px rgba(67,37,75,.09)}
+.qr-canvas{padding:9px;border:1px solid #f0dbe6;border-radius:14px;background:#fff}
+
+.registration-form{box-shadow:0 18px 42px rgba(67,37,75,.08)}
+.registration-form input,.registration-form textarea,.registration-form select,.admin-login input,.edit-modal input,.edit-modal textarea,.edit-modal select,.admin-toolbar input,.admin-toolbar select{border-color:#e0cbd7;background:#fffefe}
+.registration-form input:focus,.registration-form textarea:focus,.registration-form select:focus,.admin-login input:focus,.edit-modal input:focus,.edit-modal textarea:focus,.edit-modal select:focus,.admin-toolbar input:focus,.admin-toolbar select:focus{border-color:#8d5d92;box-shadow:0 0 0 4px rgba(141,93,146,.14);outline:0}
+.choice,.allergy-choice,.allergy-card{border-color:#e2ced9;background:#fffefe}.choice:hover,.allergy-choice:hover,.allergy-card:hover{border-color:#b785ad}
+.choice.selected,.allergy-choice.selected,.allergy-card.selected{color:#43254b}
+.privacy-notice{box-shadow:inset 0 0 0 1px rgba(231,166,106,.14)}
+
+.location-card{box-shadow:0 22px 45px rgba(30,11,34,.25)}
+.floor-tabs button{border-color:#e3cfdc;background:#fffafd}.floor-tabs button:hover:not(.selected){border-color:#b785ad;background:#fff5fa}.floor-tabs button.selected{background:linear-gradient(135deg,#6c3d72,#8d5d92);border-color:#6c3d72}
+.selected-floor{border-color:#e3cfdc;box-shadow:0 16px 36px rgba(67,37,75,.08)}
+.floor-badge{background:linear-gradient(145deg,#6c3d72,#8d5d92);box-shadow:0 11px 25px rgba(67,37,75,.23)}
+.map-help{border-color:#e1c9dc;background:#faedf7;color:#6c3d72}.map-help small{color:#7e6381}
+.room-tile{border-color:#d9b5c9;background:#f8dfe9}.facility-tile{border-color:#d9c59f;background:#f7edcf}
+
+.plan-toolbar{border-color:#e3cbd8;background:#fff6fa;color:#43254b}.plan-zoom-controls button{border-color:#dcc3d2;color:#6c3d72}.plan-zoom-controls button:hover:not(:disabled){border-color:#b785ad;background:#faedf7}
+.plan-viewport{border-color:#6c3d72;background:#fffafd;box-shadow:inset 0 0 0 6px #f0e0e9,0 16px 38px rgba(67,37,75,.14);scrollbar-color:#e7a66a #f0e0e9}
+.svg-floor-plan{background:#fffafd}.plan-building-fill{fill:#fffdfd;stroke:#4a354b}.plan-structure{stroke:#4a354b}.plan-structure.is-black{fill:#4a354b}.plan-structure.is-white{fill:#fff8fb}
+.plan-space-outline{stroke:#4a354b}.plan-space[role=button]:focus-visible .plan-space-outline,.plan-space.is-selected .plan-space-outline{stroke:#e7a66a;filter:drop-shadow(0 7px 7px rgba(97,50,93,.28))}
+.plan-space-classroom .plan-space-outline{fill:#8d5d92}.plan-space-staff .plan-space-outline{fill:#77916d}.plan-space-infirmary .plan-space-outline{fill:#e7a66a}.plan-space-lounge .plan-space-outline{fill:#e8c376}.plan-space-hall .plan-space-outline,.plan-space-corridor .plan-space-outline{fill:#f3dfaa}.plan-space-reception .plan-space-outline{fill:#ded7df}.plan-space-deck .plan-space-outline{fill:#9a6f56}.plan-space-unverified .plan-space-outline{fill:#d99674}
+.plan-door-gap{stroke:#f3dfaa}.plan-room-picker button{border-color:#e3cbd8;background:#fffafd;color:#43254b}.plan-room-picker button:hover,.plan-room-picker button.selected{border-color:#b785ad;background:#faedf7;box-shadow:0 5px 16px rgba(67,37,75,.12)}
+.plan-selection-status{border-left-color:#e7a66a;background:#fff1df;color:#67432b}.plan-selection-status b{color:#6c3d72}.plan-legend{border-color:#e3cbd8;background:#fff8fb}.legend-restroom{background:linear-gradient(90deg,#a7c6d8 50%,#e9b7c9 50%)}.plan-source-note{border-color:#ebc99f;background:#fff7e9;color:#67432b}
+
+.visitor-status{box-shadow:0 8px 20px rgba(67,37,75,.06)}.site-footer{background:linear-gradient(100deg,#301b37,#43254b)}
+.admin-metrics article,.dashboard-card,.registration-card,.comment-admin-card,.allergy-table article,.report-cards article,.simple-admin-panel{box-shadow:0 8px 22px rgba(67,37,75,.055)}
+.admin-metrics article{background:linear-gradient(145deg,#fffefe,#fff6fa)}.admin-metrics article>span{background:#f7dce8;color:#7b4c82}
+.dashboard-card{background:#fffdfd}.dashboard-card>header button,.quick-card>button svg{color:#7b4c82}.chart-key i{background:#7b4c82}.chart-key i.absent{background:#f0dfe8}.allergy-bars b{background:#e7a66a}
+.attending{background:#f2e5f2!important;color:#6c3d72!important}.absent{background:#f2edf1!important;color:#756878!important}
+
+@media(max-width:767px){.welcome-section:before{right:-275px;top:-310px}.event-card:hover{transform:none}.primary-button{box-shadow:none}}

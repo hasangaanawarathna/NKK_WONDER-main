@@ -27,27 +27,27 @@ async function downloadConfirmationCard(confirmation: Confirmation, t: Translati
   const context = canvas.getContext('2d')
   if (!context) return
   await document.fonts?.ready
-  context.fillStyle = '#f8f4eb'; context.fillRect(0, 0, canvas.width, canvas.height)
-  context.fillStyle = '#0e2032'; context.fillRect(0, 0, canvas.width, 230)
-  context.strokeStyle = '#e4c28a'; context.lineWidth = 4; context.strokeRect(34, 34, canvas.width - 68, canvas.height - 68)
+  context.fillStyle = '#fff8f5'; context.fillRect(0, 0, canvas.width, canvas.height)
+  context.fillStyle = '#43254b'; context.fillRect(0, 0, canvas.width, 230)
+  context.strokeStyle = '#e7a66a'; context.lineWidth = 4; context.strokeRect(34, 34, canvas.width - 68, canvas.height - 68)
   try {
     const logo = await loadImage(import.meta.env.BASE_URL + 'assets/nkk-sakura-fuji-emblem.png')
     context.drawImage(logo, 90, 54, 128, 128)
   } catch { /* The card remains usable if the decorative logo cannot load. */ }
-  context.fillStyle = '#e4c28a'; context.font = '700 29px sans-serif'; context.fillText('NKK WONDER HOTEL', 250, 105)
+  context.fillStyle = '#f3bd89'; context.font = '700 29px sans-serif'; context.fillText('NKK WONDER HOTEL', 250, 105)
   context.fillStyle = '#ffffff'; context.font = '600 46px serif'; context.fillText(t.success, 250, 165)
   const attending = confirmation.attendanceStatus === 'attending'
   const status = attending ? t.attending : t.notAttending
   const message = attending ? t.attendingMessage : t.absentMessage
-  context.fillStyle = '#34594a'; context.fillRect(112, 290, 1376, 90)
+  context.fillStyle = '#7b4c82'; context.fillRect(112, 290, 1376, 90)
   context.fillStyle = '#ffffff'; context.font = '700 31px sans-serif'; context.fillText(status, 155, 348)
-  context.fillStyle = '#263946'; context.font = '700 30px sans-serif'; context.fillText(t.guestId.toUpperCase(), 130, 475)
-  context.fillStyle = '#b07b35'; context.font = '700 60px monospace'; context.fillText(confirmation.guestCode, 130, 550)
-  context.fillStyle = '#263946'; context.font = '600 35px sans-serif'; context.fillText(confirmation.guestName, 130, 650)
-  context.fillStyle = '#55656a'; context.font = '400 26px sans-serif'; context.fillText(t.eventDate, 130, 730)
+  context.fillStyle = '#43254b'; context.font = '700 30px sans-serif'; context.fillText(t.guestId.toUpperCase(), 130, 475)
+  context.fillStyle = '#9a5d68'; context.font = '700 60px monospace'; context.fillText(confirmation.guestCode, 130, 550)
+  context.fillStyle = '#43254b'; context.font = '600 35px sans-serif'; context.fillText(confirmation.guestName, 130, 650)
+  context.fillStyle = '#756878'; context.font = '400 26px sans-serif'; context.fillText(t.eventDate, 130, 730)
   context.fillText(t.eventTime, 130, 780)
   context.fillText(t.venue, 130, 830)
-  context.fillStyle = '#34594a'; context.font = '500 25px sans-serif'; context.fillText(message, 130, 910)
+  context.fillStyle = '#7b4c82'; context.font = '500 25px sans-serif'; context.fillText(message, 130, 910)
   const link = document.createElement('a')
   link.href = canvas.toDataURL('image/png')
   link.download = `nkk-confirmation-${confirmation.guestCode}.png`
